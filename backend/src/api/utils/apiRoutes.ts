@@ -9,6 +9,7 @@ import blogRoutes from "../blog/routes";
 import commentRoutes from "../comment/routes";
 import counterRoutes from "../counter/routes";
 import documentRoutes from "../document/routes";
+import donationRoutes from "../donation/routes";
 import eqslRoutes from "../eqsl/routes";
 import eventRoutes from "../event/routes";
 import joinRequestRoutes from "../joinRequest/routes";
@@ -110,6 +111,7 @@ router.use("/blog", blogRoutes);
 router.use("/backup", backupRoutes);
 router.use("/map", mapRoutes);
 router.use("/logs", logsRoute);
+router.use("/donation", donationRoutes);
 
 router.use(errorHandler);
 router.use(notFound);

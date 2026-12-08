@@ -478,5 +478,20 @@
       "cannotEdit": "Solo el mantenedor de este faro o un administrador pueden editarlo.",
       "geolocalizationError": "Error de geolocalización"
     }
-  }
+  },
+  "donate": "Donar",
+  "donateTooltip": "¡Ayúdanos a sostener VHF e Superiori!",
+  "donatePageTitle": "Apoya VHF e Superiori",
+  "donatePaypalDesc": "Rápido y seguro, también con tarjeta de crédito. Elige un importe o introduce el tuyo.",
+  "donateOtherAmount": "Otro importe",
+  "donateBankTransfer": "Transferencia bancaria",
+  "donateBankDesc": "Puedes hacer una transferencia desde tu banco o banca online. Usa los botones \"Copiar\" para evitar errores.",
+  "donateHolder": "Titular",
+  "donateReason": "Concepto",
+  "donateBank": "Banco",
+  "donateCopy": "Copiar",
+  "donateCopied": "Copiado",
+  "donateSupportersTitle": "Gracias a quienes nos apoyan",
+  "donateSupportersDesc": "Gracias a todos los que han ayudado a mantener vivo el proyecto.",
+  "donateNoMethods": "No hay métodos de donación disponibles en este momento. Inténtalo más tarde."
 }

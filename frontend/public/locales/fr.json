@@ -478,5 +478,20 @@
       "cannotEdit": "Seul le mainteneur de cette balise ou un administrateur peut la modifier.",
       "geolocalizationError": "Erreur de géolocalisation"
     }
-  }
+  },
+  "donate": "Faire un don",
+  "donateTooltip": "Aidez-nous à soutenir VHF e Superiori !",
+  "donatePageTitle": "Soutenir VHF e Superiori",
+  "donatePaypalDesc": "Rapide et sécurisé, carte bancaire acceptée. Choisissez un montant ou saisissez le vôtre.",
+  "donateOtherAmount": "Autre montant",
+  "donateBankTransfer": "Virement bancaire",
+  "donateBankDesc": "Vous pouvez faire un virement depuis votre banque ou en ligne. Utilisez les boutons « Copier » pour éviter les erreurs.",
+  "donateHolder": "Titulaire",
+  "donateReason": "Motif du virement",
+  "donateBank": "Banque",
+  "donateCopy": "Copier",
+  "donateCopied": "Copié",
+  "donateSupportersTitle": "Merci à nos soutiens",
+  "donateSupportersDesc": "Un grand merci à tous ceux qui ont aidé à faire vivre le projet.",
+  "donateNoMethods": "Aucun moyen de don n'est disponible pour le moment. Réessayez plus tard."
 }

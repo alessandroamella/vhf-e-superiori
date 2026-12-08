@@ -481,5 +481,20 @@
       "cannotEdit": "Solo il manutentore di questo beacon o un amministratore possono modificarlo.",
       "geolocalizationError": "Errore nella geolocalizzazione"
     }
-  }
+  },
+  "donate": "Dona",
+  "donateTooltip": "Aiutaci a sostenere VHF e Superiori!",
+  "donatePageTitle": "Sostieni VHF e Superiori",
+  "donatePaypalDesc": "Veloce e sicuro, anche con carta di credito. Scegli un importo o inseriscine uno libero.",
+  "donateOtherAmount": "Altro importo",
+  "donateBankTransfer": "Bonifico bancario",
+  "donateBankDesc": "Puoi fare un bonifico dalla tua banca o dall'home banking. Usa i tasti \"Copia\" per evitare errori di battitura.",
+  "donateHolder": "Intestatario",
+  "donateReason": "Causale",
+  "donateBank": "Banca",
+  "donateCopy": "Copia",
+  "donateCopied": "Copiato",
+  "donateSupportersTitle": "Grazie ai nostri sostenitori",
+  "donateSupportersDesc": "Un ringraziamento a chi ha contribuito a tenere attivo il progetto.",
+  "donateNoMethods": "Al momento non ci sono metodi di donazione attivi. Riprova più tardi."
 }

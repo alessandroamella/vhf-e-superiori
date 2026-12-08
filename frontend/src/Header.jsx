@@ -6,7 +6,7 @@ import { LazyLoadImage } from "react-lazy-load-image-component";
 import { Link, useLocation } from "react-router";
 import Flags from "./Flags";
 import LogoBtns from "./homepage/LogoBtns";
-import PayPalDonateBtn from "./shared/PayPalDonateBtn";
+import DonateBtn from "./shared/DonateBtn";
 import useUserStore from "./stores/userStore";
 
 const LinkButton = ({ to, children, keepCurrent }) => {
@@ -104,8 +104,8 @@ const Header = () => {
               </div>
             </div>
           </div>
-          <div className="mx-auto md:ml-auto md:mr-16 lg:mr-20 scale-125 flex items-center gap-4">
-            <PayPalDonateBtn />
+          <div className="mx-auto md:ml-auto md:mr-16 lg:mr-20 flex items-center gap-4">
+            <DonateBtn source="header" />
           </div>
         </div>
         <div className="mt-4 grid grid-cols-2 lg:grid-cols-4 gap-2 justify-items-center items-center">

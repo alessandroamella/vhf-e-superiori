@@ -481,5 +481,20 @@
       "cannotEdit": "Only the maintainer of this beacon or an administrator can edit it.",
       "geolocalizationError": "Geolocation error"
     }
-  }
+  },
+  "donate": "Donate",
+  "donateTooltip": "Help us support VHF e Superiori!",
+  "donatePageTitle": "Support VHF e Superiori",
+  "donatePaypalDesc": "Fast and secure, credit cards accepted too. Choose an amount or enter your own.",
+  "donateOtherAmount": "Other amount",
+  "donateBankTransfer": "Bank transfer",
+  "donateBankDesc": "You can make a transfer from your bank or online banking. Use the \"Copy\" buttons to avoid typos.",
+  "donateHolder": "Account holder",
+  "donateReason": "Payment reference",
+  "donateBank": "Bank",
+  "donateCopy": "Copy",
+  "donateCopied": "Copied",
+  "donateSupportersTitle": "Thanks to our supporters",
+  "donateSupportersDesc": "A big thank you to everyone who helped keep the project running.",
+  "donateNoMethods": "No donation methods are currently available. Please try again later."
 }

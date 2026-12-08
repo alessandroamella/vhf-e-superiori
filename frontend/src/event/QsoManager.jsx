@@ -40,9 +40,9 @@ import {
 import AutoSizer from "react-virtualized-auto-sizer";
 import { FixedSizeList as List } from "react-window";
 import { getErrorStr } from "../shared";
+import DonateBtn from "../shared/DonateBtn";
 import { formatInTimeZone } from "../shared/formatInTimeZone";
 import MapWatermark from "../shared/MapWatermark";
-import PayPalDonateBtn from "../shared/PayPalDonateBtn";
 import StationMapMarker from "../shared/StationMapMarker";
 import useUserStore from "../stores/userStore";
 import ShareMapBtn from "./ShareMapBtn";
@@ -1724,10 +1724,10 @@ const QsoManager = () => {
                                   </span>
                                 </div>
 
-                                {/* PayPal button - on right for desktop, stacked on mobile */}
+                                {/* Donate button - on right for desktop, stacked on mobile */}
                                 <div className="flex justify-center md:justify-end mt-6 md:mt-0">
                                   <div className="transition-transform lg:scale-125 mr-4 md:mr-8">
-                                    <PayPalDonateBtn />
+                                    <DonateBtn source="qsomanager" />
                                   </div>
                                 </div>
                               </div>

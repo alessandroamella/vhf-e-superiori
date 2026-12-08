@@ -477,5 +477,20 @@
       "cannotEdit": "Biss il-mantenju ta' dan beacon jew amministratur jista' jimmodifikahu.",
       "geolocalizationError": "Żball ta' ġeolokazzjoni"
     }
-  }
+  },
+  "donate": "Agħti donazzjoni",
+  "donateTooltip": "Għinna nsostnu VHF e Superiori!",
+  "donatePageTitle": "Appoġġja VHF e Superiori",
+  "donatePaypalDesc": "Mgħaġġel u sigur, anke b'karta tal-kreditu. Agħżel ammont jew daħħal wieħed tiegħek.",
+  "donateOtherAmount": "Ammont ieħor",
+  "donateBankTransfer": "Trasferiment bankarju",
+  "donateBankDesc": "Tista' tagħmel trasferiment mill-bank tiegħek jew online. Uża l-buttuni \"Ikkopja\" biex tevita żbalji.",
+  "donateHolder": "Detentur tal-kont",
+  "donateReason": "Referenza",
+  "donateBank": "Bank",
+  "donateCopy": "Ikkopja",
+  "donateCopied": "Ikkupjat",
+  "donateSupportersTitle": "Grazzi lil min jappoġġjana",
+  "donateSupportersDesc": "Grazzi lil kull min għen biex il-proġett jibqa' attiv.",
+  "donateNoMethods": "Bħalissa m'hemmx metodi ta' donazzjoni disponibbli. Erġa' pprova aktar tard."
 }

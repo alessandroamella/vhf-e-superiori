@@ -16,6 +16,7 @@ import BeaconEditor from "./beacon/Editor";
 import ViewBeacon from "./beacon/ViewBeacon";
 import Blog from "./blog";
 import MdViewer from "./document/MdViewer";
+import Donation from "./donation";
 import EqslRedirect from "./event/EqslRedirect";
 import Qso from "./event/Qso";
 import QsoManager from "./event/QsoManager";
@@ -101,6 +102,7 @@ const AppRoutes = () => {
             <Route path="/blog/editor" element={<BlogPostEditor />} />
             <Route path="/blog/:id" element={<BlogPostViewer />} />
             <Route path="/antenne-gianni" element={<AntenneGianni />} />
+            <Route path="/donazioni" element={<Donation />} />
             {/* NUOVA ROTTA */}
             <Route path="/generate-map" element={<GenerateMapPublicPage />} />
             <Route path="*" element={<NotFoundPage />} />

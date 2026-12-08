@@ -478,5 +478,20 @@
       "cannotEdit": "Nur der Betreuer dieses Beacons oder ein Administrator kann ihn bearbeiten.",
       "geolocalizationError": "Geolokalisierungsfehler"
     }
-  }
+  },
+  "donate": "Spenden",
+  "donateTooltip": "Hilf uns, VHF e Superiori zu unterstützen!",
+  "donatePageTitle": "VHF e Superiori unterstützen",
+  "donatePaypalDesc": "Schnell und sicher, auch mit Kreditkarte. Wähle einen Betrag oder gib einen eigenen ein.",
+  "donateOtherAmount": "Anderer Betrag",
+  "donateBankTransfer": "Banküberweisung",
+  "donateBankDesc": "Du kannst bei deiner Bank oder per Online-Banking überweisen. Nutze die \"Kopieren\"-Tasten, um Tippfehler zu vermeiden.",
+  "donateHolder": "Kontoinhaber",
+  "donateReason": "Verwendungszweck",
+  "donateBank": "Bank",
+  "donateCopy": "Kopieren",
+  "donateCopied": "Kopiert",
+  "donateSupportersTitle": "Danke an unsere Unterstützer",
+  "donateSupportersDesc": "Ein Dankeschön an alle, die geholfen haben, das Projekt am Leben zu halten.",
+  "donateNoMethods": "Derzeit sind keine Spendenmöglichkeiten verfügbar. Bitte versuche es später erneut."
 }

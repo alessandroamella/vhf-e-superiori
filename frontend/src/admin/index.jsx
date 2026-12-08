@@ -33,6 +33,7 @@ import { getErrorStr } from "../shared";
 import { formatInTimeZone } from "../shared/formatInTimeZone";
 import useUserStore from "../stores/userStore";
 import CreateEditEventModal from "./CreateEditEventModal";
+import DonationSettings from "./DonationSettings";
 import EditUserModal from "./EditUserModal"; // Import the new component
 import LogViewer from "./LogViewer";
 import PostsTable from "./PostsTable";
@@ -442,6 +443,13 @@ const AdminManager = () => {
                 ) : (
                   <Spinner />
                 )}
+              </Accordion.Content>
+            </Accordion.Panel>
+
+            <Accordion.Panel>
+              <Accordion.Title>Donazioni</Accordion.Title>
+              <Accordion.Content>
+                <DonationSettings />
               </Accordion.Content>
             </Accordion.Panel>
 
