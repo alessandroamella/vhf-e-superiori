@@ -3,8 +3,8 @@ import path from "node:path";
 import ejs from "ejs";
 import { getDistance } from "geolib";
 import moment from "moment-timezone";
+import type { SendMailOptions, Transporter } from "nodemailer";
 import nodemailer from "nodemailer";
-import Mail from "nodemailer/lib/mailer";
 import { envs, logger } from "../../shared";
 import type { UserDoc } from "../auth/models";
 import type { CommentDoc } from "../comment/models";
@@ -120,7 +120,7 @@ interface MailjetSendResponse {
 }
 
 export class EmailService {
-  private static transporter: nodemailer.Transporter | null = null;
+  private static transporter: Transporter | null = null;
 
   private static adminEmails = Array.from(
     Array(parseInt(envs.TOT_ADMIN_EMAILS, 10)).keys(),
@@ -211,11 +211,11 @@ export class EmailService {
   }
 
   /**
-   * Convert nodemailer Mail.Options to Mailjet API v3.1 format
+   * Convert nodemailer SendMailOptions to Mailjet API v3.1 format
    * Handles attachments by reading files and converting to base64
    */
   private static async convertToMailjetMessage(
-    message: Mail.Options,
+    message: SendMailOptions,
   ): Promise<MailjetMessage> {
     const mailjetMsg: MailjetMessage = {
       Subject: message.subject || "",
@@ -323,7 +323,7 @@ export class EmailService {
    * Provides better reliability and detailed error information
    */
   public static async sendMailViaMailjet(
-    message: Mail.Options,
+    message: SendMailOptions,
     sandboxMode: boolean = false,
   ): Promise<MailjetSendResponse> {
     try {
@@ -372,7 +372,7 @@ export class EmailService {
     }
   }
 
-  public static async sendMail(message: Mail.Options): Promise<void> {
+  public static async sendMail(message: SendMailOptions): Promise<void> {
     if (!EmailService.transporter) {
       await EmailService._initialize();
     }
@@ -406,7 +406,7 @@ export class EmailService {
       baseUrl: removeTrailingSlash(envs.FRONTEND_URL),
     });
 
-    const message: Mail.Options = {
+    const message: SendMailOptions = {
       from: `"VHF e Superiori" ${process.env.SEND_EMAIL_FROM}`,
       to: user.email,
       subject: "Reset password",
@@ -426,7 +426,7 @@ export class EmailService {
     const html = await EmailService.loadMailFromFile("admin.html", {
       "{NOMINATIVO}": newAdmin.callsign,
     });
-    const message: Mail.Options = {
+    const message: SendMailOptions = {
       from: `"VHF e Superiori" ${process.env.SEND_EMAIL_FROM}`,
       to: newAdmin.email,
       subject: "Nuovo amministratore",
@@ -453,7 +453,7 @@ export class EmailService {
         : "abbiamo ricevuto la richiesta di cambio email",
     });
 
-    const message: Mail.Options = {
+    const message: SendMailOptions = {
       from: `"VHF e Superiori" ${process.env.SEND_EMAIL_FROM}`,
       to: user.email,
       subject: "Verifica email VHF e Superiori",
@@ -480,7 +480,7 @@ export class EmailService {
       "{ANTENNA}": joinRequest.antenna,
     });
 
-    const message: Mail.Options = {
+    const message: SendMailOptions = {
       from: `"VHF e Superiori" ${process.env.SEND_EMAIL_FROM}`,
       to: user.email,
       subject: "Richiesta per stazione attivatrice",
@@ -511,7 +511,7 @@ export class EmailService {
       "{BANDA}": event.band,
       "{EVENTID}": event._id.toString(),
     });
-    const message: Mail.Options = {
+    const message: SendMailOptions = {
       from: `"VHF e Superiori" ${process.env.SEND_EMAIL_FROM}`,
       to: user.email,
       subject: "Accettazione richiesta stazione attivatrice",
@@ -535,7 +535,7 @@ export class EmailService {
     logger.debug("Sending emails to admins");
     logger.debug(EmailService.adminEmails);
 
-    const message: Mail.Options = {
+    const message: SendMailOptions = {
       from: `"VHF e Superiori" ${process.env.SEND_EMAIL_FROM}`,
       to: EmailService.adminEmails,
       subject: "Richiesta per stazione attivatrice",
@@ -576,7 +576,7 @@ export class EmailService {
   ) {
     const scraped = await qrz.getInfo(fromUser.callsign);
 
-    const message: Mail.Options = {
+    const message: SendMailOptions = {
       from: `"VHF e Superiori" ${process.env.SEND_EMAIL_FROM}`,
       to: forUser.email,
       subject: parentComment
@@ -670,7 +670,7 @@ export class EmailService {
       "{DISTANZA}": distance ? Math.round(distance / 1000).toString() : "N/D",
     });
 
-    const message: Mail.Options = {
+    const message: SendMailOptions = {
       from: `"VHF e Superiori" ${process.env.SEND_EMAIL_FROM}`,
       to: toEmail,
       subject:
@@ -752,7 +752,7 @@ export class EmailService {
       "{DISTANZA}": distance ? Math.round(distance / 1000).toString() : "N/D",
     });
 
-    const message: Mail.Options = {
+    const message: SendMailOptions = {
       from: `"VHF e Superiori" ${process.env.SEND_EMAIL_FROM}`,
       to: toEmail,
       subject:
@@ -786,7 +786,7 @@ export class EmailService {
       baseUrl: removeTrailingSlash(envs.FRONTEND_URL),
     });
 
-    const message: Mail.Options = {
+    const message: SendMailOptions = {
       from: `"VHF e Superiori" ${process.env.SEND_EMAIL_FROM}`,
       to: toEmail,
       subject: `Hai ricevuto ${qsos.length} nuove eQSL!`,
