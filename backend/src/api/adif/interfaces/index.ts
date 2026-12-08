@@ -39,8 +39,8 @@ export interface Record {
   my_gridsquare: string;
   my_rig: string;
   name?: string;
-  operator: string;
-  station_callsign: string;
+  operator?: string;
+  station_callsign?: string;
   programid: string;
   programversion: string;
   qsl_rcvd: string;

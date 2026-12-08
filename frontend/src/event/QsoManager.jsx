@@ -20,6 +20,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useCookies } from "react-cookie";
 import ReactGA from "react-ga4";
 import { Helmet } from "react-helmet";
+import { useTranslation } from "react-i18next";
 import {
   FaBook,
   FaForward,
@@ -57,11 +58,14 @@ const formatForInput = (dateStr) => {
 function getAdifKey(qso, index) {
   return JSON.stringify({
     callsign: qso.callsign,
-    index,
+    // adifIndex is the position in the original ADIF file (rejected records
+    // are skipped from the preview, so list index may differ)
+    index: qso.adifIndex ?? index,
   });
 }
 
 const QsoManager = () => {
+  const { t } = useTranslation();
   const user = useUserStore((store) => store.user);
 
   const alertContainerRef = useRef(null);
@@ -643,6 +647,7 @@ const QsoManager = () => {
 
   const [adifFile, setAdifFile] = useState(null);
   const [adifQsos, setAdifQsos] = useState(null);
+  const [adifRejected, setAdifRejected] = useState([]);
   const [adifChecked, setAdifChecked] = useState({});
   const [showModal, setShowModal] = useState(false);
   const [hasFile, setHasFile] = useState(false);
@@ -675,9 +680,10 @@ const QsoManager = () => {
         });
         console.log("imported", { data });
 
-        setAdifQsos(data);
+        setAdifQsos(data.qsos);
+        setAdifRejected(data.rejected || []);
         setAdifChecked(
-          data.reduce((acc, q, i) => {
+          data.qsos.reduce((acc, q, i) => {
             acc[getAdifKey(q, i)] = true;
             return acc;
           }, {}),
@@ -752,6 +758,7 @@ const QsoManager = () => {
         console.log("imported", { data });
 
         setAdifQsos(null);
+        setAdifRejected([]);
         setAdifChecked({});
         resetAdif();
 
@@ -760,7 +767,7 @@ const QsoManager = () => {
         setTimeout(() => {
           setAlert({
             color: "success",
-            msg: `${data.length} QSO importati con successo`,
+            msg: `${data.qsos.length} QSO importati con successo`,
           });
           setDisabled(false);
         }, 690);
@@ -1263,6 +1270,30 @@ const QsoManager = () => {
                     Deseleziona tutti
                   </Button>
                 </Button.Group>
+
+                {adifRejected.length > 0 && (
+                  <Alert color="warning" className="mx-4 mb-4">
+                    <p className="font-medium">
+                      {t("adifRejected.title", {
+                        count: adifRejected.length,
+                      })}
+                    </p>
+                    <ul className="mt-1 list-disc pl-5 max-h-40 overflow-y-auto">
+                      {adifRejected.map((r) => (
+                        <li key={`${r.index}-${r.callsign}`}>
+                          {r.callsign || "?"}
+                          {r.qsoDate
+                            ? ` (${formatInTimeZone(r.qsoDate, "UTC", "yyyy-MM-dd HH:mm")} UTC)`
+                            : ""}
+                          {": "}
+                          {t(`adifRejected.reason.${r.reason}`, {
+                            defaultValue: r.reason,
+                          })}
+                        </li>
+                      ))}
+                    </ul>
+                  </Alert>
+                )}
 
                 <div className="w-full">
                   <Table>

@@ -423,7 +423,8 @@
     "INVALID_TITLE": "Ungültiger Titel",
     "INVALID_TAGS": "Ungültige Tags",
     "INVALID_IMAGE": "Ungültiges Bild",
-    "MUST_BE_DEV": "Sie müssen ein Site-Entwickler sein, um diese Aktion abzuschließen"
+    "MUST_BE_DEV": "Sie müssen ein Site-Entwickler sein, um diese Aktion abzuschließen",
+    "ADIF_STATION_CALLSIGN_MISMATCH": "Das Stationsrufzeichen in der ADIF-Datei (STATION_CALLSIGN/OPERATOR) stimmt nicht mit deinem Rufzeichen überein"
   },
   "profileBeacons": {
     "title": "Meine Baken",
@@ -493,5 +494,12 @@
   "donateCopied": "Kopiert",
   "donateSupportersTitle": "Danke an unsere Unterstützer",
   "donateSupportersDesc": "Ein Dankeschön an alle, die geholfen haben, das Projekt am Leben zu halten.",
-  "donateNoMethods": "Derzeit sind keine Spendenmöglichkeiten verfügbar. Bitte versuche es später erneut."
+  "donateNoMethods": "Derzeit sind keine Spendenmöglichkeiten verfügbar. Bitte versuche es später erneut.",
+  "adifRejected": {
+    "title": "{{count}} QSOs wurden abgelehnt und nicht importiert",
+    "reason": {
+      "OUTSIDE_EVENT_DATE": "Datum außerhalb des Veranstaltungstages (12 Stunden Toleranz)",
+      "INVALID_DATE": "ungültiges Datum"
+    }
+  }
 }

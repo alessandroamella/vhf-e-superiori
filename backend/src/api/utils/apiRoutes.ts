@@ -1,4 +1,4 @@
-import { Router } from "express";
+import { Request, Router } from "express";
 
 import adifRoutes from "../adif/routes";
 import authRoutes from "../auth/routes";
@@ -35,13 +35,42 @@ import fileUpload from "express-fileupload";
 import { BAD_REQUEST, REQUEST_ENTITY_TOO_LARGE } from "http-status";
 import morgan from "morgan";
 import { envs } from "../../shared/envs";
-import { LoggerStream, logger } from "../../shared/logger";
+import { logger } from "../../shared/logger";
 import { Errors } from "../errors";
 import { createError } from "../helpers";
+import { getClientIp } from "./clientIp";
 
 const router = Router();
 
-router.use(morgan("dev", { stream: new LoggerStream() }));
+morgan.token("client-ip", (req) => getClientIp(req as Request));
+morgan.token("user", (req) => {
+  const r = req as Request;
+  const u = r.user as { callsign?: string } | undefined;
+  if (!u) return "anonymous";
+  const real = r.realUser as { callsign?: string } | undefined;
+  return real
+    ? `${real.callsign ?? "?"}(as ${u.callsign ?? "?"})`
+    : (u.callsign ?? "?");
+});
+
+// No request bodies are ever logged (only method/url/status/etc.).
+// Note: URLs may include query strings; avoid putting secrets there.
+const morganFormat =
+  ':client-ip :user :method :url :status :res[content-length] - :response-time ms ":user-agent"';
+
+// Mutations are logged at info (kept in production), reads at debug
+router.use(
+  morgan(morganFormat, {
+    skip: (req) => req.method === "GET" || req.method === "HEAD",
+    stream: { write: (m) => logger.info(m.trim()) },
+  }),
+);
+router.use(
+  morgan(morganFormat, {
+    skip: (req) => !(req.method === "GET" || req.method === "HEAD"),
+    stream: { write: (m) => logger.debug(m.trim()) },
+  }),
+);
 
 router.use(bodyParser.urlencoded({ extended: false }));
 router.use(bodyParser.json());

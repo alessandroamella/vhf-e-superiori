@@ -15,5 +15,9 @@ declare module "express-serve-static-core" {
 declare global {
   namespace Express {
     interface User extends UserDoc {}
+    interface Request {
+      /** The real (authenticated) user when a dev is impersonating another user */
+      realUser?: UserDoc;
+    }
   }
 }

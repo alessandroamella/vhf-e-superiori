@@ -423,7 +423,8 @@
     "INVALID_TITLE": "Título no válido",
     "INVALID_TAGS": "Etiquetas no válidas",
     "INVALID_IMAGE": "Imagen no válida",
-    "MUST_BE_DEV": "Debes ser un desarrollador del sitio para completar esta acción"
+    "MUST_BE_DEV": "Debes ser un desarrollador del sitio para completar esta acción",
+    "ADIF_STATION_CALLSIGN_MISMATCH": "El indicativo de la estación en el archivo ADIF (STATION_CALLSIGN/OPERATOR) no coincide con tu indicativo"
   },
   "profileBeacons": {
     "title": "Mis balizas",
@@ -493,5 +494,12 @@
   "donateCopied": "Copiado",
   "donateSupportersTitle": "Gracias a quienes nos apoyan",
   "donateSupportersDesc": "Gracias a todos los que han ayudado a mantener vivo el proyecto.",
-  "donateNoMethods": "No hay métodos de donación disponibles en este momento. Inténtalo más tarde."
+  "donateNoMethods": "No hay métodos de donación disponibles en este momento. Inténtalo más tarde.",
+  "adifRejected": {
+    "title": "{{count}} QSO rechazados y no importados",
+    "reason": {
+      "OUTSIDE_EVENT_DATE": "fecha fuera del día del evento (tolerancia de 12 horas)",
+      "INVALID_DATE": "fecha no válida"
+    }
+  }
 }

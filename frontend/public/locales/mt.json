@@ -422,7 +422,8 @@
     "INVALID_TITLE": "Titlu invalidu",
     "INVALID_TAGS": "Tags invalidi",
     "INVALID_IMAGE": "Immaġni invalida",
-    "MUST_BE_DEV": "Trid tkun żviluppatur tas-sit biex tlesti din l-azzjoni"
+    "MUST_BE_DEV": "Trid tkun żviluppatur tas-sit biex tlesti din l-azzjoni",
+    "ADIF_STATION_CALLSIGN_MISMATCH": "Il-kodiċi tal-istazzjon fil-fajl ADIF (STATION_CALLSIGN/OPERATOR) ma jaqbilx mal-kodiċi tiegħek"
   },
   "profileBeacons": {
     "title": "Il-baykons tiegħi",
@@ -492,5 +493,12 @@
   "donateCopied": "Ikkupjat",
   "donateSupportersTitle": "Grazzi lil min jappoġġjana",
   "donateSupportersDesc": "Grazzi lil kull min għen biex il-proġett jibqa' attiv.",
-  "donateNoMethods": "Bħalissa m'hemmx metodi ta' donazzjoni disponibbli. Erġa' pprova aktar tard."
+  "donateNoMethods": "Bħalissa m'hemmx metodi ta' donazzjoni disponibbli. Erġa' pprova aktar tard.",
+  "adifRejected": {
+    "title": "{{count}} QSO ġew miċħuda u mhux se jiġu importati",
+    "reason": {
+      "OUTSIDE_EVENT_DATE": "data barra mill-jum tal-avveniment (tolleranza ta' 12-il siegħa)",
+      "INVALID_DATE": "data invalida"
+    }
+  }
 }

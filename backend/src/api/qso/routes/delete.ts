@@ -10,6 +10,7 @@ import { logger } from "../../../shared";
 import { User } from "../../auth/models";
 import { Errors } from "../../errors";
 import { createError, validate } from "../../helpers";
+import { getClientIp } from "../../utils/clientIp";
 import { Qso } from "../models";
 
 const router = Router();
@@ -78,6 +79,13 @@ router.delete(
       }
 
       await qso.deleteOne();
+      logger.info(
+        `QSO delete ${qso._id}: user ${user.callsign} (${user._id})${
+          req.realUser
+            ? ` [real user ${req.realUser.callsign} (${req.realUser._id})]`
+            : ""
+        } ip ${getClientIp(req)} callsign ${qso.callsign} fromStation ${qso.fromStation} event ${qso.event}`,
+      );
       res.sendStatus(OK);
     } catch (err) {
       logger.error("Error while deleting QSO");

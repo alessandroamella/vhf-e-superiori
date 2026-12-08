@@ -7,6 +7,7 @@ import { User, UserDoc } from "../../auth/models";
 import { Errors } from "../../errors";
 import { createError, validate } from "../../helpers";
 import { location } from "../../location";
+import { getClientIp } from "../../utils/clientIp";
 import { Qso } from "../models";
 import createSchema from "../schemas/createSchema";
 
@@ -120,7 +121,14 @@ router.post(
           )
           .join(", "),
       );
-      const qso = new Qso(qsoBody);
+      const realUser = req.realUser ?? user;
+      const ip = getClientIp(req);
+      const qso = new Qso({
+        ...qsoBody,
+        createdBy: realUser._id,
+        createdFromIp: ip,
+        source: "manual",
+      });
       try {
         await qso.validate();
       } catch (err) {
@@ -130,6 +138,14 @@ router.post(
       }
 
       await qso.save();
+
+      logger.info(
+        `QSO create ${qso._id}: user ${user.callsign} (${user._id})${
+          req.realUser
+            ? ` [real user ${req.realUser.callsign} (${req.realUser._id})]`
+            : ""
+        } ip ${ip} fromStation ${_fromStation.callsign} (${fromStation}) callsign ${qso.callsign} event ${qso.event}`,
+      );
 
       const populated = await qso.populate({
         path: "fromStation",

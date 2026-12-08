@@ -426,7 +426,8 @@
     "INVALID_TITLE": "Invalid title",
     "INVALID_TAGS": "Invalid tags",
     "INVALID_IMAGE": "Invalid image",
-    "MUST_BE_DEV": "You must be a site developer to complete this action"
+    "MUST_BE_DEV": "You must be a site developer to complete this action",
+    "ADIF_STATION_CALLSIGN_MISMATCH": "The station callsign in the ADIF file (STATION_CALLSIGN/OPERATOR) does not match your callsign"
   },
   "profileBeacons": {
     "title": "My beacons",
@@ -496,5 +497,12 @@
   "donateCopied": "Copied",
   "donateSupportersTitle": "Thanks to our supporters",
   "donateSupportersDesc": "A big thank you to everyone who helped keep the project running.",
-  "donateNoMethods": "No donation methods are currently available. Please try again later."
+  "donateNoMethods": "No donation methods are currently available. Please try again later.",
+  "adifRejected": {
+    "title": "{{count}} QSOs were rejected and will not be imported",
+    "reason": {
+      "OUTSIDE_EVENT_DATE": "date outside the event day (12 hour tolerance)",
+      "INVALID_DATE": "invalid date"
+    }
+  }
 }

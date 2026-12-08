@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { readFile, unlink, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { AdifFormatter, AdifParser, SimpleAdif } from "adif-parser-ts";
@@ -14,6 +15,7 @@ import { createError, validate } from "../../helpers";
 import { location } from "../../location";
 import isLoggedIn from "../../middlewares/isLoggedIn";
 import { Qso } from "../../qso/models";
+import { getClientIp } from "../../utils/clientIp";
 import { getEventDate } from "../../utils/eventDate";
 import { ParsedAdif } from "../interfaces";
 
@@ -23,6 +25,20 @@ type Exclusion = {
   callsign: string;
   index: number;
 };
+
+type Rejection = {
+  index: number;
+  callsign: string;
+  qsoDate: string | null;
+  reason: string;
+};
+
+/** Base callsign: split on "/" and take the longest part, uppercased */
+function baseCallsign(callsign: string): string {
+  const parts = callsign.trim().toUpperCase().split("/");
+  parts.sort((a, b) => b.length - a.length);
+  return parts[0];
+}
 
 function parseExclude(exclude: string): Exclusion[] {
   return JSON.parse(exclude).map((e: string) => JSON.parse(e));
@@ -50,7 +66,7 @@ function parseExclude(exclude: string): Exclusion[] {
  *      - adif
  *    responses:
  *      '200':
- *        description: Parsed ADIF
+ *        description: Parsed ADIF, as { qsos, rejected } where rejected lists skipped records ({ index, callsign, qsoDate, reason })
  *      '400':
  *        description: Invalid ADIF
  *        content:
@@ -149,10 +165,69 @@ router.post(
 
       const exclude = req.body.exclude ? parseExclude(req.body.exclude) : [];
 
+      // Station callsign check
+      const fileCallsign = (
+        parsed.records.find((r) => r.station_callsign?.trim())
+          ?.station_callsign ||
+        parsed.records.find((r) => r.operator?.trim())?.operator ||
+        ""
+      )
+        .trim()
+        .toUpperCase();
+      let fromStationCallsignOverride: string | undefined;
+      if (
+        fileCallsign &&
+        baseCallsign(fileCallsign) !== baseCallsign(user.callsign)
+      ) {
+        if (!user.isAdmin) {
+          logger.warn(
+            `ADIF import rejected: user ${user.callsign} (${user._id}) ip ${getClientIp(req)} file callsign ${fileCallsign} mismatch`,
+          );
+          return res
+            .status(BAD_REQUEST)
+            .json(createError(Errors.ADIF_STATION_CALLSIGN_MISMATCH));
+        }
+        fromStationCallsignOverride = fileCallsign;
+      }
+
+      const eventStart = moment
+        .utc(event.date)
+        .startOf("day")
+        .subtract(12, "hours");
+      const eventEnd = moment.utc(event.date).endOf("day").add(12, "hours");
+
+      const adifImportId = randomUUID();
+      const ip = getClientIp(req);
+      const createdBy = (req.realUser ?? user)._id;
+
       const qsos = [];
+      const rejected: Rejection[] = [];
       for (const [i, q] of parsed.records.entries()) {
         if (exclude.some((e) => e.callsign === q.call && e.index === i)) {
           logger.debug(`Excluding QSO with ${q.call}`);
+          continue;
+        }
+
+        const qsoMoment = moment(
+          `${q.qso_date}-${q.time_on}`,
+          "YYYYMMDD-HHmmss", // date is YYYYMMDD, time is HHMMSS
+        );
+        if (!qsoMoment.isValid()) {
+          rejected.push({
+            index: i,
+            callsign: q.call,
+            qsoDate: null,
+            reason: "INVALID_DATE",
+          });
+          continue;
+        }
+        if (qsoMoment.isBefore(eventStart) || qsoMoment.isAfter(eventEnd)) {
+          rejected.push({
+            index: i,
+            callsign: q.call,
+            qsoDate: qsoMoment.toISOString(),
+            reason: "OUTSIDE_EVENT_DATE",
+          });
           continue;
         }
 
@@ -220,10 +295,8 @@ router.post(
           mode: q.mode,
           frequency: q.freq,
           band: q.band,
-          qsoDate: moment(
-            `${q.qso_date}-${q.time_on}`,
-            "YYYYMMDD-HHmmss", // date is YYYYMMDD, time is HHMMSS
-          ).toDate(),
+          qsoDate: qsoMoment.toDate(),
+          fromStationCallsignOverride,
           toStationLat: lat,
           toStationLon: lon,
           event: event._id,
@@ -231,17 +304,37 @@ router.post(
           locator: q.gridsquare || locator,
           rst: parseInt(q.rst_sent, 10) || 59,
           email: q.email,
+          ...(save
+            ? {
+                createdBy,
+                createdFromIp: ip,
+                source: "adif",
+                adifImportId,
+              }
+            : {}),
         }).populate({
           path: "fromStation",
           select: "callsign",
         });
         if (save) await qso.save();
-        qsos.push(qso);
+        qsos.push({ ...qso.toObject(), adifIndex: i });
       }
 
-      logger.debug(`Parsed ADIF with ${qsos.length} QSOs`);
+      logger.debug(
+        `Parsed ADIF with ${qsos.length} QSOs, ${rejected.length} rejected`,
+      );
 
-      res.json(qsos);
+      if (save) {
+        logger.info(
+          `ADIF import ${adifImportId}: user ${user.callsign} (${user._id})${
+            req.realUser
+              ? ` [real user ${req.realUser.callsign} (${req.realUser._id})]`
+              : ""
+          } ip ${ip} event ${event.name} (${event._id}) saved ${qsos.length} rejected ${rejected.length} fileCallsign ${fileCallsign || "-"} filename ${uploadedFile.name}`,
+        );
+      }
+
+      res.json({ qsos, rejected });
     } catch (err) {
       logger.warn("Error while parsing ADIF");
       logger.warn(err);

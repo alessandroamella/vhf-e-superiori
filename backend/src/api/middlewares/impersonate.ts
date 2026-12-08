@@ -1,6 +1,7 @@
 import { NextFunction, Request, Response } from "express";
 import { logger } from "../../shared";
 import { User, UserDoc } from "../auth/models";
+import { getClientIp } from "../utils/clientIp";
 
 const impersonate = async (
   req: Request,
@@ -20,11 +21,12 @@ const impersonate = async (
 
       if (targetUser) {
         logger.warn(
-          `DEV ${user.callsign} is impersonating ${targetUser.callsign}`,
+          `DEV ${user.callsign} (${user._id}) is impersonating ${targetUser.callsign} (${targetUser._id}) ip ${getClientIp(req)} ${req.method} ${req.originalUrl}`,
         );
 
-        // Manteniamo un riferimento all'admin originale se serve,
-        // ma per la logica dell'app, ora "siamo" l'utente target.
+        // Keep a reference to the real user for audit purposes; for the app
+        // logic we now "are" the target user.
+        req.realUser = user;
         req.user = targetUser;
       }
     } catch (err) {

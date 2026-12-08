@@ -7,6 +7,7 @@ import { User } from "../../auth/models";
 import { Errors } from "../../errors";
 import { createError, validate } from "../../helpers";
 import { location } from "../../location";
+import { getClientIp } from "../../utils/clientIp";
 import { Qso, type QsoDoc } from "../models";
 import createSchema from "../schemas/createSchema";
 
@@ -147,6 +148,14 @@ router.put(
       }
 
       await qso.save();
+
+      logger.info(
+        `QSO update ${qso._id}: user ${user.callsign} (${user._id})${
+          req.realUser
+            ? ` [real user ${req.realUser.callsign} (${req.realUser._id})]`
+            : ""
+        } ip ${getClientIp(req)} fields ${Object.keys(updates).join(",")} callsign ${qso.callsign}`,
+      );
 
       // Return populated QSO (consistent with other endpoints)
       const populated = await qso.populate({

@@ -102,6 +102,20 @@ import { qrz } from "../../qrz";
  *          notes:
  *            type: string
  *            description: Notes about the QSO
+ *          createdBy:
+ *            type: string
+ *            format: ObjectId
+ *            description: The real user who created the QSO (audit, read-only)
+ *          createdFromIp:
+ *            type: string
+ *            description: Client IP the QSO was created from (audit, read-only)
+ *          source:
+ *            type: string
+ *            enum: [adif, manual]
+ *            description: How the QSO was created (audit, read-only)
+ *          adifImportId:
+ *            type: string
+ *            description: UUID of the ADIF import request that created the QSO (audit, read-only)
  */
 
 @modelOptions({
@@ -257,6 +271,19 @@ export class QsoClass {
 
   @prop({ required: false })
   public notes?: string;
+
+  // Audit trail (never writable from request bodies)
+  @prop({ required: false, ref: () => UserClass })
+  public createdBy?: Ref<UserClass>;
+
+  @prop({ required: false })
+  public createdFromIp?: string;
+
+  @prop({ required: false })
+  public source?: string; // "adif" | "manual"
+
+  @prop({ required: false })
+  public adifImportId?: string;
 
   public async generateEqsl(
     this: DocumentType<QsoClass>,
