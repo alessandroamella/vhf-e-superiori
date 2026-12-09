@@ -105,7 +105,7 @@ router.post(
           const minifiedPath = `${f.tempFilePath}.min.jpg`;
           await sharp(f.tempFilePath)
             .jpeg({ quality: 80 })
-            .toFile(f.tempFilePath);
+            .toFile(minifiedPath);
 
           const newStat = await stat(minifiedPath);
           const newSizeKb = newStat.size / 1024;
@@ -115,6 +115,7 @@ router.post(
           );
           await unlink(f.tempFilePath);
           f.tempFilePath = minifiedPath;
+          f.mimetype = "image/jpeg";
         } else {
           logger.info(
             `Picture ${f.tempFilePath} is small enough (${originalSizeKb}Kb), not minifying`,
