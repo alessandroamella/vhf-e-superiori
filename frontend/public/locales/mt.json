@@ -500,5 +500,6 @@
       "OUTSIDE_EVENT_DATE": "data barra mill-jum tal-avveniment (tolleranza ta' 12-il siegħa)",
       "INVALID_DATE": "data invalida"
     }
-  }
+  },
+  "maidenheadGrid": "Locator grid"
 }

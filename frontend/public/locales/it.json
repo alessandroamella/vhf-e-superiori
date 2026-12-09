@@ -504,5 +504,6 @@
       "OUTSIDE_EVENT_DATE": "data fuori dal giorno dell'evento (tolleranza 12 ore)",
       "INVALID_DATE": "data non valida"
     }
-  }
+  },
+  "maidenheadGrid": "Griglia locatori"
 }

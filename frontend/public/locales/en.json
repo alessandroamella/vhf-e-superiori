@@ -504,5 +504,6 @@
       "OUTSIDE_EVENT_DATE": "date outside the event day (12 hour tolerance)",
       "INVALID_DATE": "invalid date"
     }
-  }
+  },
+  "maidenheadGrid": "Locator grid"
 }
