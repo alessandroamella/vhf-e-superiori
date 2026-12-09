@@ -36,7 +36,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useCookies } from "react-cookie";
 import { Helmet } from "react-helmet";
 import { FaExclamationTriangle, FaPlus, FaTrash, FaUndo } from "react-icons/fa";
-import { createSearchParams, useNavigate } from "react-router";
+import { createSearchParams, useNavigate, useParams } from "react-router";
 import { getErrorStr } from "../shared";
 import useUserStore from "../stores/userStore";
 
@@ -47,25 +47,60 @@ const BlogPostEditor = ({ blogPost }) => {
   const user = useUserStore((store) => store.user);
   const navigate = useNavigate();
 
-  const isEditing = useMemo(() => !!blogPost, [blogPost]);
+  const { id } = useParams();
+  const isEditing = !!id || !!blogPost;
+  const [existingPic, setExistingPic] = useState(blogPost?.image || null);
+  const [loadingPost, setLoadingPost] = useState(!!id);
 
   const [cookies, setCookie] = useCookies(["blogCache"]);
 
-  const [title, setTitle] = useState(blogPost?.title || cookies.title || "");
+  const useCache = !isEditing;
+  const [title, setTitle] = useState(
+    blogPost?.title || (useCache && cookies.title) || "",
+  );
   const [contentMd, setContentMd] = useState(
-    blogPost?.contentMd || cookies.contentMd || "",
+    blogPost?.contentMd || (useCache && cookies.contentMd) || "",
   );
   const [_tag, _setTag] = useState("");
-  const [tags, setTags] = useState(blogPost?.tags || cookies.tags || []);
+  const [tags, setTags] = useState(
+    blogPost?.tags || (useCache && cookies.tags) || [],
+  );
 
   const [postPics, setPostPics] = useState([]);
 
   useEffect(() => {
+    if (!id) return;
+    let cancelled = false;
+    (async () => {
+      try {
+        const { data } = await axios.get(`/api/blog/${id}`);
+        if (cancelled) return;
+        setTitle(data.title || "");
+        setContentMd(data.contentMd || "");
+        setTags(data.tags || []);
+        setExistingPic(data.image || null);
+      } catch (err) {
+        if (cancelled) return;
+        setAlert({
+          color: "failure",
+          msg: getErrorStr(err?.response?.data?.err),
+        });
+      } finally {
+        if (!cancelled) setLoadingPost(false);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [id]);
+
+  useEffect(() => {
+    if (isEditing) return;
     // set cookies on change
     setCookie("title", title, { path: "/" });
     setCookie("contentMd", contentMd, { path: "/" });
     setCookie("tags", tags, { path: "/" });
-  }, [title, contentMd, tags, setCookie]);
+  }, [title, contentMd, tags, setCookie, isEditing]);
 
   useEffect(() => {
     console.log("check user", user);
@@ -73,13 +108,13 @@ const BlogPostEditor = ({ blogPost }) => {
       return navigate({
         pathname: "/login",
         search: createSearchParams({
-          to: "/blog/editor",
+          to: id ? `/blog/edit/${id}` : "/blog/editor",
         }).toString(),
       });
     } else if (user && !user.isAdmin) {
       navigate("/blog", { replace: true });
     }
-  }, [user, navigate]);
+  }, [user, navigate, id]);
 
   async function submit(e) {
     e.preventDefault();
@@ -98,7 +133,7 @@ const BlogPostEditor = ({ blogPost }) => {
     }
     if (postPic) {
       formData.append("postPic", postPic);
-    } else {
+    } else if (!isEditing) {
       const ok = window.confirm(
         "Non hai caricato un'immagine di copertina. Continuare?",
       );
@@ -109,16 +144,21 @@ const BlogPostEditor = ({ blogPost }) => {
     }
 
     try {
-      const { data } = await axios.post("/api/blog", formData, {
+      const config = {
         headers: {
           "Content-Type": "multipart/form-data",
         },
-      });
+      };
+      const { data } = id
+        ? await axios.put(`/api/blog/${id}`, formData, config)
+        : await axios.post("/api/blog", formData, config);
 
-      // delete cookies by making them expire
-      setCookie("title", "", { path: "/", expires: new Date(0) });
-      setCookie("contentMd", "", { path: "/", expires: new Date(0) });
-      setCookie("tags", "", { path: "/", expires: new Date(0) });
+      if (!isEditing) {
+        // delete cookies by making them expire
+        setCookie("title", "", { path: "/", expires: new Date(0) });
+        setCookie("contentMd", "", { path: "/", expires: new Date(0) });
+        setCookie("tags", "", { path: "/", expires: new Date(0) });
+      }
 
       navigate(`/blog/${data._id}`, { replace: true });
     } catch (err) {
@@ -192,7 +232,9 @@ const BlogPostEditor = ({ blogPost }) => {
   return (
     <>
       <Helmet>
-        <title>Blog post editor - VHF e Superiori</title>
+        <title>
+          {isEditing ? "Modifica post" : "Blog post editor"} - VHF e Superiori
+        </title>
       </Helmet>
       <div className="w-full h-full dark:bg-gray-900 dark:text-white">
         <div className="mx-auto px-4 w-full md:w-5/6 my-4">
@@ -208,7 +250,7 @@ const BlogPostEditor = ({ blogPost }) => {
         </div>
       </div>
 
-      {user ? (
+      {user && !loadingPost ? (
         <div className="w-full md:w-5/6 mx-auto">
           <div className="my-6 grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-8">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-8">
@@ -281,6 +323,19 @@ const BlogPostEditor = ({ blogPost }) => {
             </div>
           </div>
 
+          {!_postPic && existingPic && (
+            <div className="mt-6 mb-12 w-full md:w-4/5 lg:w-4/5 mx-auto h-48 md:h-56">
+              <img
+                src={existingPic}
+                alt="Post pic"
+                className="object-contain w-full h-full"
+              />
+              <small className="text-center block mt-2">
+                Immagine di copertina attuale (carica un file per sostituirla)
+              </small>
+            </div>
+          )}
+
           {_postPic && (
             <div className="mt-6 mb-12 w-full md:w-4/5 lg:w-4/5 mx-auto h-48 md:h-56">
               <img
@@ -292,6 +347,12 @@ const BlogPostEditor = ({ blogPost }) => {
                 Immagine di copertina
               </small>
             </div>
+          )}
+
+          {isEditing && (
+            <h1 className="text-2xl font-bold text-center mt-4">
+              Modifica post
+            </h1>
           )}
 
           <form onSubmit={submit}>
@@ -353,7 +414,9 @@ const BlogPostEditor = ({ blogPost }) => {
                       ? "Il titolo non può essere vuoto"
                       : contentMd.length === 0
                         ? "Il contenuto non può essere vuoto"
-                        : "Clicca per pubblicare il post"
+                        : isEditing
+                          ? "Clicca per salvare le modifiche"
+                          : "Clicca per pubblicare il post"
                 }
               >
                 <Button

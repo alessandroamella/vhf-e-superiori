@@ -4,7 +4,7 @@ import { Alert, Button, Spinner } from "flowbite-react";
 import { useEffect, useState } from "react";
 import { Helmet } from "react-helmet";
 import { useTranslation } from "react-i18next";
-import { FaBackward, FaTrash } from "react-icons/fa";
+import { FaBackward, FaEdit, FaTrash } from "react-icons/fa";
 import { LazyLoadImage } from "react-lazy-load-image-component";
 import Markdown from "react-markdown";
 import Zoom from "react-medium-image-zoom";
@@ -88,10 +88,18 @@ const BlogPostViewer = () => {
           </Link>
 
           {user?.isAdmin && (
-            <Button color="failure" onClick={deletePost} disabled={disabled}>
-              <FaTrash className="inline mr-1" />
-              {disabled ? <Spinner /> : "Elimina post"}
-            </Button>
+            <div className="flex gap-2">
+              <Link to={`/blog/edit/${id}`}>
+                <Button color="info">
+                  <FaEdit className="inline mr-1" />
+                  Modifica
+                </Button>
+              </Link>
+              <Button color="failure" onClick={deletePost} disabled={disabled}>
+                <FaTrash className="inline mr-1" />
+                {disabled ? <Spinner /> : "Elimina post"}
+              </Button>
+            </div>
           )}
         </div>
       </div>

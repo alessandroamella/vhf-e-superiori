@@ -100,6 +100,7 @@ const AppRoutes = () => {
             <Route path="/beacon/:id" element={<ViewBeacon />} />
             <Route path="/blog" element={<Blog />} />
             <Route path="/blog/editor" element={<BlogPostEditor />} />
+            <Route path="/blog/edit/:id" element={<BlogPostEditor />} />
             <Route path="/blog/:id" element={<BlogPostViewer />} />
             <Route path="/antenne-gianni" element={<AntenneGianni />} />
             <Route path="/donazioni" element={<Donation />} />
