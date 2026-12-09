@@ -17,7 +17,8 @@
     "start:backend": "pnpm --filter @vhf-e-superiori/backend start",
     "start:frontend-server": "pnpm --filter @vhf-e-superiori/frontend-server start",
     "serve-frontend": "pnpm build:frontend && pnpm start:frontend-server",
-    "prepare": "husky"
+    "prepare": "husky",
+    "test": "pnpm --filter @vhf-e-superiori/backend test"
   },
   "engines": {
     "node": ">=16.0.0",

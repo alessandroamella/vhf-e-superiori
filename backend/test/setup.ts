@@ -1,0 +1,35 @@
+// Dummy env so `shared/envs` (envalid) doesn't exit when modules are imported.
+const defaults: Record<string, string> = {
+  NODE_ENV: "test",
+  PORT: "0",
+  JWT_SECRET: "test",
+  COOKIE_SECRET: "test",
+  MONGODB_URI: process.env.TEST_MONGODB_URI || "mongodb://127.0.0.1:1/none",
+  QRZ_USERNAME: "x",
+  QRZ_PASSWORD: "x",
+  TURNSTILE_SECRET: "x",
+  MAIL_SERVER: "localhost",
+  MAIL_USERNAME: "x",
+  MAIL_PASSWORD: "x",
+  SEND_EMAIL_FROM: "test@example.com",
+  TOT_ADMIN_EMAILS: "0",
+  AWS_BUCKET_NAME: "x",
+  AWS_ACCESS_KEY_ID: "x",
+  AWS_SECRET_ACCESS_KEY: "x",
+  BASE_TEMP_DIR: "/tmp/vhf-test",
+  FILE_UPLOAD_TMP_FOLDER: "/tmp/vhf-test/up",
+  QSL_CARD_TMP_FOLDER: "/tmp/vhf-test/qsl",
+  MAPS_TMP_FOLDER: "/tmp/vhf-test/maps",
+  MONGODUMP_FOLDER: "/tmp/vhf-test/dump",
+  GOOGLE_MAPS_API_KEY: "x",
+  AWS_REGION: "eu-central-1",
+  CHROME_PATH: "/usr/bin/false",
+  FRONTEND_URL: "http://localhost:3000",
+  TELEGRAM_BOT_TOKEN: "x",
+  TELEGRAM_CHAT_ID: "0",
+  TELEGRAM_ERRORS_THREAD_ID: "0",
+  TELEGRAM_TIMEOUT_ERROR_THREAD_ID: "0",
+};
+for (const [k, v] of Object.entries(defaults)) {
+  process.env[k] ??= v;
+}

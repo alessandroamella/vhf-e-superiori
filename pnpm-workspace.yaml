@@ -32,6 +32,7 @@ onlyBuiltDependencies:
   - "@ffmpeg-installer/linux-x64"
   - "@parcel/watcher"
   - "@scarf/scarf"
+  - "@swc/core"
   - "aws-sdk"
   - "bcrypt"
   - "canvas"
