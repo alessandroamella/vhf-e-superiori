@@ -473,7 +473,7 @@ const AdminManager = () => {
                         <Card
                           className="cursor-pointer hover:bg-gray-100 hover:dark:bg-gray-700 hover:scale-105 transition-all"
                           key={e._id}
-                          onClick={() => navigate(`/blog/edit/${e._id}`)}
+                          onClick={() => navigate(`/blog/${e._id}`)}
                         >
                           <h5 className="text-2xl font-bold tracking-tight text-gray-900 dark:text-white">
                             {e.title}
