@@ -62,8 +62,9 @@ router.post(
   body("password")
     .isString()
     .trim()
-    .isLength({ min: 8, max: 64 })
-    .isStrongPassword({ minLength: 8, minSymbols: 0 }),
+    // no strength check on login: weak/legacy passwords and typos must
+    // get a normal auth error, not a validation error
+    .isLength({ min: 1, max: 64 }),
   validate,
   async (req, res, next) => {
     passport.authenticate(
