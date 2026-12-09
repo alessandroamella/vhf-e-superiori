@@ -2,7 +2,7 @@ import { isDocument } from "@typegoose/typegoose";
 import { Router } from "express";
 import { param } from "express-validator";
 import { BAD_REQUEST, INTERNAL_SERVER_ERROR } from "http-status";
-import moment, { Moment } from "moment";
+import moment from "moment";
 import { logger } from "../../../shared";
 import { type OdxEntry, topOdx } from "../../../utils/distance";
 import type { UserDoc } from "../../auth/models";
@@ -11,20 +11,11 @@ import Event, { EventDoc } from "../../event/models";
 import { createError, validate } from "../../helpers";
 import JoinRequest, { JoinRequestDoc } from "../../joinRequest/models";
 import { Qso, QsoDoc } from "../../qso/models";
+import { yearlyRankingsCache } from "../cache";
 import { Ranking } from "../schemas";
 
 const router = Router();
 
-// In-memory cache for yearly rankings, per year
-type YearlyRankingsCacheEntry = {
-  date: Moment;
-  data: {
-    stationRankings: Ranking[];
-    userRankings: Ranking[];
-    odx?: OdxEntry[];
-  };
-};
-const yearlyRankingsCache = new Map<number, YearlyRankingsCacheEntry>();
 const CACHE_EXPIRATION_MS = 5 * 60 * 1000; // 5 minutes (current year)
 const PAST_YEAR_CACHE_EXPIRATION_MS = 6 * 60 * 60 * 1000; // 6 hours (past years barely change)
 

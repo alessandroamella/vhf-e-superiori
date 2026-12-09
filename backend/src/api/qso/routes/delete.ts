@@ -10,6 +10,7 @@ import { logger } from "../../../shared";
 import { User } from "../../auth/models";
 import { Errors } from "../../errors";
 import { createError, validate } from "../../helpers";
+import { clearYearlyRankingsCache } from "../../rankings/cache";
 import { getClientIp } from "../../utils/clientIp";
 import { Qso } from "../models";
 
@@ -79,6 +80,7 @@ router.delete(
       }
 
       await qso.deleteOne();
+      clearYearlyRankingsCache();
       logger.info(
         `QSO delete ${qso._id}: user ${user.callsign} (${user._id})${
           req.realUser

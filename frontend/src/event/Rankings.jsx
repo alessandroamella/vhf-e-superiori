@@ -38,6 +38,7 @@ import {
 import { getErrorStr } from "../shared";
 import { formatInTimeZone } from "../shared/formatInTimeZone";
 import useUserStore from "../stores/userStore";
+import AdminQsoEditModal from "./AdminQsoEditModal";
 import ShareMapBtn from "./ShareMapBtn";
 
 const EventList = () => {
@@ -149,13 +150,15 @@ const Rankings = () => {
   const [odx, setOdx] = useState([]);
   const [loading, setLoading] = useState(true);
   const [alert, setAlert] = useState(null);
+  const [editQsoId, setEditQsoId] = useState(null);
+  const [reloadKey, setReloadKey] = useState(0);
 
   const { t } = useTranslation();
 
   useEffect(() => {
     async function getData() {
       try {
-        setLoading(true);
+        if (reloadKey === 0) setLoading(true);
 
         const url = id
           ? `/api/rankings/${id}`
@@ -184,7 +187,7 @@ const Rankings = () => {
       }
     }
     getData();
-  }, [id, yearParam]);
+  }, [id, yearParam, reloadKey]);
 
   const navigate = useNavigate();
 
@@ -210,6 +213,7 @@ const Rankings = () => {
   const [showRankings, setShowRankings] = useState(null);
 
   const user = useUserStore((store) => store.user);
+  const canEditQsos = !!(user?.isAdmin || user?.isDev);
 
   const [qsos, setQsos] = useState(null);
 
@@ -261,6 +265,13 @@ const Rankings = () => {
       <Helmet>
         <title>{pageTitle}</title>
       </Helmet>
+      {canEditQsos && (
+        <AdminQsoEditModal
+          qsoId={editQsoId}
+          onClose={() => setEditQsoId(null)}
+          onSaved={() => setReloadKey((k) => k + 1)}
+        />
+      )}
       <Modal
         position="center"
         show={!!showRankings}
@@ -483,6 +494,11 @@ const Rankings = () => {
                           <Table.HeadCell>
                             {t("rankings.odx.date")}
                           </Table.HeadCell>
+                          {canEditQsos && (
+                            <Table.HeadCell>
+                              <span className="sr-only">Modifica</span>
+                            </Table.HeadCell>
+                          )}
                         </Table.Head>
                         <Table.Body>
                           {odx.map((r, idx) => (
@@ -507,6 +523,20 @@ const Rankings = () => {
                                   "dd/MM/yyyy HH:mm",
                                 )}
                               </Table.Cell>
+                              {canEditQsos && (
+                                <Table.Cell>
+                                  <Button
+                                    size="xs"
+                                    color="light"
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      setEditQsoId(r.qsoId);
+                                    }}
+                                  >
+                                    Modifica
+                                  </Button>
+                                </Table.Cell>
+                              )}
                             </Table.Row>
                           ))}
                         </Table.Body>

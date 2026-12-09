@@ -7,6 +7,7 @@ import { User } from "../../auth/models";
 import { Errors } from "../../errors";
 import { createError, validate } from "../../helpers";
 import { location } from "../../location";
+import { clearYearlyRankingsCache } from "../../rankings/cache";
 import { getClientIp } from "../../utils/clientIp";
 import { Qso, type QsoDoc } from "../models";
 import createSchema from "../schemas/createSchema";
@@ -148,6 +149,7 @@ router.put(
       }
 
       await qso.save();
+      clearYearlyRankingsCache();
 
       logger.info(
         `QSO update ${qso._id}: user ${user.callsign} (${user._id})${

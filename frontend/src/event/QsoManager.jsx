@@ -1227,7 +1227,9 @@ const QsoManager = () => {
                     onChange={(e) =>
                       setEditingQso({
                         ...editingQso,
-                        qsoDate: new Date(e.target.value).toISOString(),
+                        qsoDate: new Date(
+                          `${e.target.value}:00Z`,
+                        ).toISOString(),
                       })
                     }
                   />
