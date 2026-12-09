@@ -48,9 +48,11 @@ router.post(
   validate,
   async (req: Request, res: Response) => {
     try {
-      const j = await JoinRequest.findOneAndUpdate({ _id: req.params._id }, [
-        { $set: { isApproved: { $not: "$isApproved" } } },
-      ]).populate("forEvent");
+      const j = await JoinRequest.findOneAndUpdate(
+        { _id: req.params._id },
+        [{ $set: { isApproved: { $not: "$isApproved" } } }],
+        { new: true },
+      ).populate("forEvent");
 
       if (!isDocument(j)) {
         logger.debug("Join request not found");
@@ -68,7 +70,10 @@ router.post(
       if (!user) {
         return res.status(BAD_REQUEST).json(createError(Errors.USER_NOT_FOUND));
       }
-      await EmailService.sendAcceptJoinRequestMail(j.forEvent, user);
+      // the request is toggled: only notify when it became approved
+      if (j.isApproved) {
+        await EmailService.sendAcceptJoinRequestMail(j.forEvent, user);
+      }
       return res.sendStatus(OK);
     } catch (err) {
       logger.error("Error while approving join request");
