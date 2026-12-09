@@ -151,39 +151,17 @@ export const App = () => {
     if (!events) fetchEvents();
   }, [events]);
 
-  const isGettingIp = useRef(false);
-
-  const [ip, setIp] = useState(null);
-  useEffect(() => {
-    async function getIp() {
-      if (isGettingIp.current) return;
-      isGettingIp.current = true;
-
-      try {
-        const { data } = await axios.post("https://checkip.amazonaws.com");
-        console.log("ip:", data.trim());
-        setIp(data.trim());
-      } catch (err) {
-        console.log("error while fetching ip");
-        if (!isAxiosError(err)) return console.error(err);
-        return;
-      }
-    }
-
-    getIp();
-  }, []);
-
   const isFetchingViews = useRef(false);
 
   useEffect(() => {
     // count view
     let fetchWithoutPost = false;
     async function countView() {
-      if (isFetchingViews.current || !ip) return;
+      if (isFetchingViews.current) return;
       isFetchingViews.current = true;
 
       try {
-        const { data } = await axios.post("/api/counter", { ip });
+        const { data } = await axios.post("/api/counter");
         console.log("views counted, total:", data);
         setViews(data.views);
       } catch (err) {
@@ -206,7 +184,7 @@ export const App = () => {
     }
 
     countView();
-  }, [ip]);
+  }, []);
 
   return (
     <QueryClientProvider client={queryClient}>
