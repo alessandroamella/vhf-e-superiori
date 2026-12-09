@@ -231,32 +231,37 @@ router.post(
           continue;
         }
 
+        // Contacted station position: GRIDSQUARE first (no API call),
+        // otherwise geocode ADDRESS (only when saving)
         let lat: number | undefined, lon: number | undefined;
-        if (q.address && save) {
-          const fromLocator =
-            q.gridsquare && location.calculateLatLon(q.gridsquare);
-          if (fromLocator) {
-            lat = fromLocator[0];
-            lon = fromLocator[1];
+        const toLocatorCoords =
+          q.gridsquare && location.calculateLatLon(q.gridsquare);
+        if (toLocatorCoords) {
+          lat = toLocatorCoords[0];
+          lon = toLocatorCoords[1];
+          logger.debug(
+            `Using locator ${q.gridsquare} for ${q.call} - ${q.freq} - ${lat}, ${lon}`,
+          );
+        } else if (q.address && save) {
+          const addr = await location.geocode(q.address);
 
-            logger.debug(
-              `Using locator ${q.gridsquare} for ${q.call} - ${q.freq} - ${lat}, ${lon}`,
-            );
-          } else {
-            // don't geocode if not saving
-            const addr = await location.geocode(q.address);
+          lat = addr?.geometry.location.lat;
+          lon = addr?.geometry.location.lng;
 
-            lat = addr?.geometry.location.lat;
-            lon = addr?.geometry.location.lng;
-
-            logger.debug(
-              `Geocoded ${q.address} for ${q.call} - ${q.freq} to ${addr?.formatted_address} - ${lat}, ${lon}`,
-            );
-          }
+          logger.debug(
+            `Geocoded ${q.address} for ${q.call} - ${q.freq} to ${addr?.formatted_address} - ${lat}, ${lon}`,
+          );
         }
 
-        let fromStationLat = parseInt(req.body.fromStationLat, 10);
-        let fromStationLon = parseInt(req.body.fromStationLon, 10);
+        // parseFloat: parseInt truncated coordinates (44.49 -> 44)
+        const formLat = parseFloat(req.body.fromStationLat);
+        const formLon = parseFloat(req.body.fromStationLon);
+        let fromStationLat: number | undefined = Number.isFinite(formLat)
+          ? formLat
+          : undefined;
+        let fromStationLon: number | undefined = Number.isFinite(formLon)
+          ? formLon
+          : undefined;
         let locator: string | null = null;
 
         // Prefer the MY_GRIDSQUARE from the ADIF file (the logging
@@ -276,7 +281,7 @@ router.post(
           }
         }
 
-        if (!locator) {
+        if (!locator && fromStationLat != null && fromStationLon != null) {
           try {
             locator = location.calculateQth(fromStationLat, fromStationLon);
           } catch (err) {
@@ -301,7 +306,8 @@ router.post(
           toStationLon: lon,
           event: event._id,
           notes: q.comment,
-          locator: q.gridsquare || locator,
+          // `locator` is the SENDING station's locator (see Qso pre-save hook)
+          locator: locator || undefined,
           rst: parseInt(q.rst_sent, 10) || 59,
           email: q.email,
           ...(save
