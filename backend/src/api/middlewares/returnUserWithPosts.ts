@@ -88,21 +88,27 @@ async function returnUserWithPosts(
       .sort({ "event.date": -1 })
       .lean();
 
-    const qsos = await Promise.all(
-      _qsos.map(async (e) => ({
-        ...e,
-        fromLocator:
-          e.fromStationLat && e.fromStationLon
-            ? location.calculateQth(e.fromStationLat, e.fromStationLon)
-            : undefined,
-        toLocator:
-          e.locator ||
-          (e.toStationLat && e.toStationLon
-            ? location.calculateQth(e.toStationLat, e.toStationLon)
-            : undefined),
-        isRegistered: await User.exists({ callsign: e.callsign }),
-      })),
+    // one query instead of one User.exists() per QSO
+    const registeredCallsigns = new Set<string>(
+      await User.distinct("callsign", {
+        callsign: { $in: [...new Set(_qsos.map((e) => e.callsign))] },
+      }),
     );
+
+    const qsos = _qsos.map((e) => ({
+      ...e,
+      fromLocator:
+        e.fromStationLat && e.fromStationLon
+          ? location.calculateQth(e.fromStationLat, e.fromStationLon)
+          : undefined,
+      // `locator` is the SENDER's locator: derive the contacted one from
+      // its coords (same as the other QSO routes)
+      toLocator:
+        e.toStationLat && e.toStationLon
+          ? location.calculateQth(e.toStationLat, e.toStationLon)
+          : undefined,
+      isRegistered: registeredCallsigns.has(e.callsign),
+    }));
 
     // user.posts?.reverse();
 

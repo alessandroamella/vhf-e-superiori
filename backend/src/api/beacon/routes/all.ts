@@ -54,23 +54,23 @@ router.get("/", validate, async (_req, res) => {
     const beacons: BeaconLean[] = await Beacon.find().sort("callsign").lean();
     const beaconsWithProps: BeaconLeanWithProp[] = [];
 
+    // one query for all beacons (was one per beacon): newest first,
+    // keep the first properties doc seen for each beacon
+    const allProps = await BeaconProperties.find(
+      { forBeacon: { $in: beacons.map((b) => b._id) } },
+      {
+        editAuthor: 0,
+        editDate: 0,
+      },
+    ).sort({ editDate: -1 });
+    const latestProps = new Map<string, (typeof allProps)[number]>();
+    for (const p of allProps) {
+      const key = String(p.forBeacon);
+      if (!latestProps.has(key)) latestProps.set(key, p);
+    }
+
     for (const beacon of beacons) {
-      const propsArr = await BeaconProperties.find(
-        {
-          forBeacon: beacon._id,
-        },
-        {
-          editAuthor: 0,
-          editDate: 0,
-        },
-      )
-        .populate({
-          path: "editAuthor",
-          select: "callsign isDev isAdmin",
-        })
-        .limit(1)
-        .sort({ editDate: -1 });
-      const props = propsArr[0];
+      const props = latestProps.get(String(beacon._id));
       if (!props) {
         logger.error(`Beacon ${beacon._id} has no properties`);
         logger.error(beacon);
