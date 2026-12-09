@@ -210,8 +210,37 @@ const ediBandToAdifBand = (ediPBand: string): string => {
     case "248 GHz":
       return "1MM";
     default:
-      return trimmedBand; // Use as is if no specific mapping
+      // "144 MHz" / "432MHz" / "1,3 GHz" etc. by range, else as is
+      return bandFromFrequencyText(trimmedBand) ?? trimmedBand;
   }
+};
+
+/** Map free-form "144 MHz" / "432MHz" / "1,3 GHz" to an ADIF band by range */
+const bandFromFrequencyText = (txt: string): string | null => {
+  const m = txt.match(/([\d.,]+)\s*(k|m|g)hz/i);
+  if (!m) return null;
+  let mhz = parseFloat(m[1].replace(",", "."));
+  if (!Number.isFinite(mhz)) return null;
+  const unit = m[2].toLowerCase();
+  if (unit === "g") mhz *= 1000;
+  if (unit === "k") mhz /= 1000;
+  const ranges: [number, number, string][] = [
+    [50, 54, "6M"],
+    [70, 71, "4M"],
+    [144, 148, "2M"],
+    [222, 225, "1.25M"],
+    [420, 450, "70CM"],
+    [902, 928, "33CM"],
+    [1240, 1300, "23CM"],
+    [2300, 2450, "13CM"],
+    [3300, 3500, "9CM"],
+    [5650, 5925, "6CM"],
+    [10000, 10500, "3CM"],
+    [24000, 24250, "1.25CM"],
+    [47000, 47200, "6MM"],
+    [75500, 81000, "4MM"],
+  ];
+  return ranges.find(([lo, hi]) => mhz >= lo && mhz <= hi)?.[2] ?? null;
 };
 
 /**
