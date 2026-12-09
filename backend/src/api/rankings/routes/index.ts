@@ -14,15 +14,14 @@ import { Ranking } from "../schemas";
 
 const router = Router();
 
-// In-memory cache for yearly rankings
-const yearlyRankingsCache: {
-  date: Moment | null;
-  data: { stationRankings: Ranking[]; userRankings: Ranking[] } | null;
-} = {
-  date: null,
-  data: null,
+// In-memory cache for yearly rankings, per year
+type YearlyRankingsCacheEntry = {
+  date: Moment;
+  data: { stationRankings: Ranking[]; userRankings: Ranking[] };
 };
-const CACHE_EXPIRATION_MS = 5 * 60 * 1000; // 5 minutes
+const yearlyRankingsCache = new Map<number, YearlyRankingsCacheEntry>();
+const CACHE_EXPIRATION_MS = 5 * 60 * 1000; // 5 minutes (current year)
+const PAST_YEAR_CACHE_EXPIRATION_MS = 6 * 60 * 60 * 1000; // 6 hours (past years barely change)
 
 type RankingExtended = Ranking & { isStation: boolean };
 
@@ -274,9 +273,13 @@ router.get(
  *              $ref: '#/components/schemas/ResErr'
  */
 router.get("/", async (req, res) => {
-  const year = req.query.year
+  const parsedYear = req.query.year
     ? parseInt(req.query.year as string, 10)
     : moment().year();
+  if (!Number.isFinite(parsedYear) || parsedYear < 2000 || parsedYear > 2100) {
+    return res.status(400).json({ err: "Invalid year" });
+  }
+  const year = parsedYear;
   logger.debug(`Getting rankings for year ${year}`);
 
   const startOfYear = moment().year(year).startOf("year");
@@ -285,14 +288,14 @@ router.get("/", async (req, res) => {
   const isCurrentYear = year === moment().year();
 
   // Check cache
+  const cached = yearlyRankingsCache.get(year);
   if (
-    isCurrentYear &&
-    yearlyRankingsCache.data &&
-    yearlyRankingsCache.date &&
-    moment().diff(yearlyRankingsCache.date) < CACHE_EXPIRATION_MS
+    cached &&
+    moment().diff(cached.date) <
+      (isCurrentYear ? CACHE_EXPIRATION_MS : PAST_YEAR_CACHE_EXPIRATION_MS)
   ) {
-    logger.debug("Returning yearly rankings from cache");
-    return res.json({ event: null, rankings: yearlyRankingsCache.data });
+    logger.debug(`Returning yearly rankings for ${year} from cache`);
+    return res.json({ event: null, rankings: cached.data });
   }
 
   if (isCurrentYear) {
@@ -314,10 +317,10 @@ router.get("/", async (req, res) => {
 
   if (!events || events.length === 0) {
     logger.debug("No events found for the current solar year.");
-    if (isCurrentYear) {
-      yearlyRankingsCache.data = { stationRankings: [], userRankings: [] }; // Cache empty result
-      yearlyRankingsCache.date = moment();
-    }
+    yearlyRankingsCache.set(year, {
+      date: moment(),
+      data: { stationRankings: [], userRankings: [] },
+    }); // Cache empty result
     return res.json({
       event: null,
       rankings: { stationRankings: [], userRankings: [] },
@@ -420,10 +423,7 @@ router.get("/", async (req, res) => {
   );
 
   const rankingsData = { stationRankings, userRankings };
-  if (isCurrentYear) {
-    yearlyRankingsCache.data = rankingsData;
-    yearlyRankingsCache.date = moment();
-  }
+  yearlyRankingsCache.set(year, { date: moment(), data: rankingsData });
   res.json({ event: null, rankings: rankingsData });
 });
 
