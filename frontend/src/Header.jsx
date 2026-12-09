@@ -71,9 +71,9 @@ const Header = () => {
           </Button>
         </div>
       )}
-      <header className="bg-lightGray-normal dark:bg-gray-800 dark:text-white py-4 px-2 md:px-8">
+      <header className="bg-lightGray-normal dark:bg-gray-800 dark:text-white py-4 px-2 md:pl-8 md:pr-24">
         <div className="flex flex-col lg:flex-row md:items-center gap-4">
-          <div className="w-full flex items-center gap-4">
+          <div className="w-full min-w-0 flex items-center gap-4">
             <Link to="/">
               <LazyLoadImage
                 className="w-20 md:w-36 cursor-pointer hover:scale-105 transition-transform"
@@ -104,7 +104,7 @@ const Header = () => {
               </div>
             </div>
           </div>
-          <div className="mx-auto md:ml-auto md:mr-16 lg:mr-20 flex items-center gap-4">
+          <div className="mx-auto lg:ml-auto shrink-0 flex items-center gap-4">
             <DonateBtn source="header" />
           </div>
         </div>
