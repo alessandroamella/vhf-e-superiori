@@ -36,12 +36,13 @@ router.get(
       }
 
       // Fetch QSOs data
+      // fromStation is an ObjectId ref: "fromStation.callsign" never matches
       const qsos = await Qso.find({
         event: event._id,
         $or: [
           { callsign: curUser.callsign },
           { fromStationCallsignOverride: curUser.callsign },
-          { "fromStation.callsign": curUser.callsign },
+          { fromStation: curUser._id },
         ],
       });
 

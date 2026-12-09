@@ -3,6 +3,7 @@ import { query } from "express-validator";
 import { INTERNAL_SERVER_ERROR } from "http-status";
 import { FilterQuery } from "mongoose";
 import { logger } from "../../../shared/logger";
+import { User } from "../../auth/models";
 import { createError, validate } from "../../helpers";
 import { location } from "../../location";
 import { Qso } from "../models";
@@ -91,10 +92,15 @@ router.get(
       if (req.query.fromStation) query.fromStation = req.query.fromStation;
       if (req.query.callsign) query.callsign = req.query.callsign;
       if (req.query.callsignAnywhere) {
+        // fromStation is an ObjectId ref: look the user up by callsign
+        const stationUser = await User.findOne(
+          { callsign: req.query.callsignAnywhere },
+          { _id: 1 },
+        );
         query.$or = [
           { callsign: req.query.callsignAnywhere },
           { fromStationCallsignOverride: req.query.callsignAnywhere },
-          { "fromStation.callsign": req.query.callsignAnywhere },
+          ...(stationUser ? [{ fromStation: stationUser._id }] : []),
         ];
       }
 
