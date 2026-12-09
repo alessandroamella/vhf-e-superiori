@@ -300,6 +300,7 @@ export class QsoClass {
       throw new Error(`No fromStation found for QSO ${this._id}`);
     }
 
+    const createdTempTemplate = !eqslTemplateImgPath;
     if (!eqslTemplateImgPath) {
       const eqslPic = new EqslPic(eqslTemplateImgUrl);
       await eqslPic.fetchImage();
@@ -318,7 +319,7 @@ export class QsoClass {
     await this.save();
 
     // Clean up temp file if we created it locally in this function
-    if (!eqslTemplateImgPath && eqslTemplateImgPath) {
+    if (createdTempTemplate && eqslTemplateImgPath) {
       try {
         await unlink(eqslTemplateImgPath);
       } catch (e) {
