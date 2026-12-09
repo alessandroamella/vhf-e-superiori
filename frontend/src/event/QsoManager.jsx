@@ -43,6 +43,7 @@ import { FixedSizeList as List } from "react-window";
 import { getErrorStr } from "../shared";
 import DonateBtn from "../shared/DonateBtn";
 import { formatInTimeZone } from "../shared/formatInTimeZone";
+import MaidenheadToggle from "../shared/MaidenheadToggle";
 import MapWatermark from "../shared/MapWatermark";
 import StationMapMarker from "../shared/StationMapMarker";
 import useUserStore from "../stores/userStore";
@@ -2156,6 +2157,7 @@ const QsoManager = () => {
                         />
                       ))}
 
+                      <MaidenheadToggle />
                       <MapWatermark />
                     </MapContainer>
                   </div>
