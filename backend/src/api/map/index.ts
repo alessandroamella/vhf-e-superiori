@@ -189,6 +189,12 @@ class MapExporter {
         points,
         hasAllQsos,
         markerAssets,
+        // JSON safe for embedding inside <script> (prevents </script> breakout)
+        safeJson: (v: unknown) =>
+          JSON.stringify(v)
+            .replace(/</g, "\\u003c")
+            .replace(/\u2028/g, "\\u2028")
+            .replace(/\u2029/g, "\\u2029"),
       });
 
       // writeFileSync(path.join(process.cwd(), "map.html"), renderedHtml);
@@ -207,24 +213,47 @@ class MapExporter {
 
       const browser = await puppeteer.launch({
         executablePath: envs.CHROME_PATH,
-        args: ["--no-sandbox"],
+        args: ["--no-sandbox", "--disable-gpu"],
       });
-      const page = await browser.newPage();
-      await page.setContent(renderedHtml);
-      await page.setViewport({
-        width: 1080,
-        height: 1080,
-      });
+      let _buffer: Uint8Array;
+      try {
+        const page = await browser.newPage();
+        // Only allow the resources the map template needs
+        await page.setRequestInterception(true);
+        page.on("request", (r) => {
+          const url = r.url();
+          let allowed = url.startsWith("data:") || url.startsWith("about:");
+          if (!allowed && /^https?:\/\//.test(url)) {
+            const host = new URL(url).hostname;
+            allowed =
+              // profile pics (QRZ etc.) can be hosted anywhere
+              r.resourceType() === "image" ||
+              host === "unpkg.com" ||
+              host.endsWith("tile.openstreetmap.org") ||
+              host.endsWith(".amazonaws.com");
+          }
+          if (allowed) r.continue();
+          else {
+            logger.warn(`Map export: blocked request to ${url.slice(0, 200)}`);
+            r.abort();
+          }
+        });
+        await page.setContent(renderedHtml);
+        await page.setViewport({
+          width: 1080,
+          height: 1080,
+        });
 
-      await page.waitForNetworkIdle(); // Wait for map to be rendered
-      await wait(1000); // Wait for 1 second to ensure map is fully rendered
+        await page.waitForNetworkIdle({ timeout: 30000 }); // Wait for map to be rendered
+        await wait(1000); // Wait for 1 second to ensure map is fully rendered
 
-      const _buffer = await page.screenshot({
-        type: "jpeg",
-        fullPage: true,
-      });
-
-      await browser.close();
+        _buffer = await page.screenshot({
+          type: "jpeg",
+          fullPage: true,
+        });
+      } finally {
+        await browser.close().catch((e) => logger.error(e));
+      }
 
       // upscale to 1080p, export 95% jpg
       const buffer = await sharp(_buffer).jpeg({ quality: 95 }).toBuffer();

@@ -180,8 +180,13 @@
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 
   <script>
-    const qsos = <%- JSON.stringify(qsos) %>;
-    const points = <%- JSON.stringify(points) %>;
+    const qsos = <%- safeJson(qsos) %>;
+    const points = <%- safeJson(points) %>;
+    function esc(v) {
+      return String(v == null ? "" : v).replace(/[&<>"']/g, function (c) {
+        return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+      });
+    }
 
     const map = L.map("map", {
       zoomControl: false
@@ -248,10 +253,10 @@
 
           fromMarker.bindPopup(
             "<b>" +
-            (qso.fromStationCallsignOverride ||
-              qso.fromStation.callsign) +
+            esc(qso.fromStationCallsignOverride ||
+              (qso.fromStation && qso.fromStation.callsign)) +
             "</b><br>Locator: " +
-            qso.fromLocator
+            esc(qso.fromLocator)
           ).addTo(map);
           uniqueMarkers.set(fromKey, true);
         }
@@ -262,9 +267,9 @@
           L.marker([qso.toStationLat, qso.toStationLon])
             .bindPopup(
               "<b>" +
-              qso.callsign +
+              esc(qso.callsign) +
               "</b><br>Locator: " +
-              qso.toLocator
+              esc(qso.toLocator)
             )
             .addTo(map);
           uniqueMarkers.set(toKey, true);
