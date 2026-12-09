@@ -146,6 +146,7 @@ const Rankings = () => {
   const [event, setEvent] = useState(null);
   const [stationRankings, setStationRankings] = useState(null);
   const [userRankings, setUserRankings] = useState(null);
+  const [odx, setOdx] = useState([]);
   const [loading, setLoading] = useState(true);
   const [alert, setAlert] = useState(null);
 
@@ -172,6 +173,7 @@ const Rankings = () => {
         }
         setStationRankings(rankings.stationRankings);
         setUserRankings(rankings.userRankings);
+        setOdx(Array.isArray(rankings.odx) ? rankings.odx : []);
       } catch (err) {
         setAlert({
           color: "failure",
@@ -455,6 +457,63 @@ const Rankings = () => {
                   </Tabs.Item>
                 ))}
                 {/* </Tabs.Group> */}
+                {odx.length > 0 && (
+                  <div className="mt-8">
+                    <h2 className="text-2xl md:text-3xl font-bold text-center mb-4">
+                      {t("rankings.odx.title")}
+                    </h2>
+                    <div className="overflow-x-auto">
+                      <Table striped>
+                        <Table.Head>
+                          <Table.HeadCell>
+                            {t("rankings.odx.position")}
+                          </Table.HeadCell>
+                          <Table.HeadCell>
+                            {t("rankings.odx.activator")}
+                          </Table.HeadCell>
+                          <Table.HeadCell>
+                            {t("rankings.odx.callsign")}
+                          </Table.HeadCell>
+                          <Table.HeadCell>
+                            {t("rankings.odx.distance")}
+                          </Table.HeadCell>
+                          <Table.HeadCell>
+                            {t("rankings.odx.band")}
+                          </Table.HeadCell>
+                          <Table.HeadCell>
+                            {t("rankings.odx.date")}
+                          </Table.HeadCell>
+                        </Table.Head>
+                        <Table.Body>
+                          {odx.map((r, idx) => (
+                            <Table.Row
+                              key={r.qsoId}
+                              onClick={() => navigate(`/qso/${r.qsoId}`)}
+                              className="dark:text-white cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
+                            >
+                              <Table.Cell>{idx + 1}</Table.Cell>
+                              <Table.Cell>{r.fromCallsign}</Table.Cell>
+                              <Table.Cell className="font-semibold">
+                                {r.toCallsign}
+                              </Table.Cell>
+                              <Table.Cell>
+                                {Number(r.distanceKm).toFixed(1)} km
+                              </Table.Cell>
+                              <Table.Cell>{r.band}</Table.Cell>
+                              <Table.Cell>
+                                {formatInTimeZone(
+                                  new Date(r.qsoDate),
+                                  "Europe/Rome",
+                                  "dd/MM/yyyy HH:mm",
+                                )}
+                              </Table.Cell>
+                            </Table.Row>
+                          ))}
+                        </Table.Body>
+                      </Table>
+                    </div>
+                  </div>
+                )}
               </div>
             )}
           </ReactPlaceholder>

@@ -231,6 +231,15 @@
       "title_year": "Classements {{year}} - VHF e Superiori",
       "bodyEvent": "Classements de l'événement {{name}} - {{date}} - VHF e Superiori",
       "bodyYear": "Classements de l'année {{year}} - VHF e Superiori"
+    },
+    "odx": {
+      "title": "ODX – contacts les plus longs",
+      "position": "#",
+      "activator": "Activateur",
+      "callsign": "Indicatif",
+      "distance": "Distance (km)",
+      "band": "Bande",
+      "date": "Date"
     }
   },
   "beacons": {

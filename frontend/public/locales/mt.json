@@ -230,6 +230,15 @@
       "title_year": "Klassifiki {{year}} - VHF e Superiori",
       "bodyEvent": "Klassifiki tal-avveniment {{name}} - {{date}} - VHF e Superiori",
       "bodyYear": "Klassifiki għas-sena {{year}} - VHF e Superiori"
+    },
+    "odx": {
+      "title": "ODX – l-itwal kuntatti",
+      "position": "#",
+      "activator": "Attivatur",
+      "callsign": "Sinjal",
+      "distance": "Distanza (km)",
+      "band": "Banda",
+      "date": "Data"
     }
   },
   "beacons": {

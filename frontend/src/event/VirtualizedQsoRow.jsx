@@ -8,6 +8,7 @@ import {
   FaTimes,
 } from "react-icons/fa";
 import { Link } from "react-router";
+import { qsoDistanceKm } from "../shared/distance";
 
 // Virtualized table row component
 const VirtualizedQsoRow = ({ index, style, data }) => {
@@ -110,6 +111,12 @@ const VirtualizedQsoRow = ({ index, style, data }) => {
           style={{ width: hasAdminRights ? "12%" : "15%" }}
         >
           {q.toLocator}
+          {qsoDistanceKm(q) !== null && (
+            <span className="text-xs text-gray-500 dark:text-gray-400">
+              {" · "}
+              {qsoDistanceKm(q)} km
+            </span>
+          )}
         </div>
 
         {/* RST */}

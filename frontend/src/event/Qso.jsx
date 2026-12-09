@@ -25,6 +25,7 @@ import {
   WhatsappShareButton,
 } from "react-share";
 import { getErrorStr } from "../shared";
+import { qsoBearingDeg, qsoDistanceKm } from "../shared/distance";
 import { formatInTimeZone } from "../shared/formatInTimeZone";
 import MaidenheadToggle from "../shared/MaidenheadToggle";
 import MapWatermark from "../shared/MapWatermark";
@@ -146,6 +147,12 @@ const Qso = () => {
                         <Table.HeadCell>Data</Table.HeadCell>
                         <Table.HeadCell>Banda</Table.HeadCell>
                         <Table.HeadCell>Modo</Table.HeadCell>
+                        {qsoDistanceKm(qso) !== null && (
+                          <>
+                            <Table.HeadCell>Distanza</Table.HeadCell>
+                            <Table.HeadCell>Direzione</Table.HeadCell>
+                          </>
+                        )}
                       </Table.Head>
                       <Table.Body>
                         <Table.Row className="dark:text-white dark:bg-gray-800">
@@ -163,6 +170,12 @@ const Qso = () => {
                           </Table.Cell>
                           <Table.Cell>{qso?.band || qso?.frequency}</Table.Cell>
                           <Table.Cell>{qso?.mode}</Table.Cell>
+                          {qsoDistanceKm(qso) !== null && (
+                            <>
+                              <Table.Cell>{qsoDistanceKm(qso)} km</Table.Cell>
+                              <Table.Cell>{qsoBearingDeg(qso)}°</Table.Cell>
+                            </>
+                          )}
                         </Table.Row>
                       </Table.Body>
                     </Table>
