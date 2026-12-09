@@ -8,6 +8,7 @@ import { BAD_REQUEST } from "http-status";
 import moment from "moment";
 import { envs } from "../../../shared";
 import { logger } from "../../../shared/logger";
+import { convertEdiToAdif } from "../../../utils/edi-to-adif";
 import { User, UserDoc } from "../../auth/models";
 import { Errors } from "../../errors";
 import Event from "../../event/models";
@@ -158,7 +159,27 @@ router.post(
       // logger.debug("Parsing text");
       // logger.debug(text);
 
-      const parsed = AdifParser.parseAdi(text) as unknown as ParsedAdif;
+      // EDI (REG1TEST) logs are converted to ADIF first
+      const isEdi =
+        /\.edi$/i.test(uploadedFile.name || "") || /^\s*\[REG1TEST/i.test(text);
+      const parsed = AdifParser.parseAdi(
+        isEdi ? convertEdiToAdif(text) : text,
+      ) as unknown as ParsedAdif;
+      if (isEdi) {
+        // EDI keeps own call/locator in the header (PCall/PWWLo): copy them
+        // to each record so the station callsign check and locator logic apply
+        const h = parsed.header as unknown as Partial<
+          Record<"my_call" | "my_gridsquare", string>
+        >;
+        for (const r of parsed.records) {
+          if (h.my_call && !r.station_callsign) r.station_callsign = h.my_call;
+          if (h.my_gridsquare && !r.my_gridsquare)
+            r.my_gridsquare = h.my_gridsquare;
+        }
+        logger.info(
+          `ADIF import: converted EDI log with ${parsed.records.length} QSO(s) for user ${user.callsign}`,
+        );
+      }
 
       // logger.debug("Parsed ADIF");
       // logger.debug(parsed);
@@ -200,6 +221,45 @@ router.post(
       const ip = getClientIp(req);
       const createdBy = (req.realUser ?? user)._id;
 
+      // Duplicate detection: same sender, same callsign, same band,
+      // within DUP_WINDOW_MS, both against the DB and inside the file
+      const DUP_WINDOW_MS = 2 * 60 * 1000;
+      const normBand = (b?: string) => (b || "").trim().toUpperCase();
+      const existingQsos = await Qso.find(
+        {
+          event: event._id,
+          callsign: {
+            $in: [
+              ...new Set(
+                parsed.records
+                  .map((r) => r.call?.trim().toUpperCase())
+                  .filter(Boolean),
+              ),
+            ],
+          },
+          ...(fromStationCallsignOverride
+            ? { fromStationCallsignOverride }
+            : {
+                fromStation: user._id,
+                fromStationCallsignOverride: { $in: [null, ""] },
+              }),
+        },
+        { callsign: 1, band: 1, qsoDate: 1 },
+      ).lean();
+      const seen: { callsign: string; band: string; time: number }[] =
+        existingQsos.map((e) => ({
+          callsign: e.callsign.toUpperCase(),
+          band: normBand(e.band),
+          time: new Date(e.qsoDate).getTime(),
+        }));
+      const isDuplicate = (callsign: string, band: string, time: number) =>
+        seen.some(
+          (e) =>
+            e.callsign === callsign &&
+            e.band === band &&
+            Math.abs(e.time - time) <= DUP_WINDOW_MS,
+        );
+
       const qsos = [];
       const rejected: Rejection[] = [];
       for (const [i, q] of parsed.records.entries()) {
@@ -230,6 +290,22 @@ router.post(
           });
           continue;
         }
+
+        const dupKey = {
+          callsign: (q.call || "").trim().toUpperCase(),
+          band: normBand(q.band),
+          time: qsoMoment.valueOf(),
+        };
+        if (isDuplicate(dupKey.callsign, dupKey.band, dupKey.time)) {
+          rejected.push({
+            index: i,
+            callsign: q.call,
+            qsoDate: qsoMoment.toISOString(),
+            reason: "DUPLICATE",
+          });
+          continue;
+        }
+        seen.push(dupKey);
 
         // Contacted station position: GRIDSQUARE first (no API call),
         // otherwise geocode ADDRESS (only when saving)

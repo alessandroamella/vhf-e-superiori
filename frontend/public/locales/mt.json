@@ -498,7 +498,8 @@
     "title": "{{count}} QSO ġew miċħuda u mhux se jiġu importati",
     "reason": {
       "OUTSIDE_EVENT_DATE": "data barra mill-jum tal-avveniment (tolleranza ta' 12-il siegħa)",
-      "INVALID_DATE": "data invalida"
+      "INVALID_DATE": "data invalida",
+      "DUPLICATE": "duplicate QSO (same callsign and band within 2 minutes)"
     }
   }
 }

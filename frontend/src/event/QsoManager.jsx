@@ -1237,7 +1237,7 @@ const QsoManager = () => {
         onClose={isImportingAdif ? undefined : () => setShowModal(false)}
       >
         <form onSubmit={importAdifSubmit}>
-          <Modal.Header>Importa QSO da file ADIF</Modal.Header>
+          <Modal.Header>Importa QSO da file ADIF / EDI</Modal.Header>
           <Modal.Body className="p-0">
             {adifQsos ? (
               <div className="max-h-[60vh] overflow-y-auto">
@@ -1823,7 +1823,7 @@ const QsoManager = () => {
                     </Typography>
                     <div>
                       <h3 className="font-bold dark:text-gray-400">
-                        Importa QSO da file ADIF
+                        Importa QSO da file ADIF / EDI
                       </h3>
                       <div className="mb-8 flex items-center gap-2">
                         <FileInput
@@ -1833,7 +1833,7 @@ const QsoManager = () => {
                               <Spinner className="dark:text-white dark:fill-white" />
                             )
                           }
-                          accept=".adi"
+                          accept=".adi,.adif,.edi"
                           className="h-fit"
                           onChange={(e) => importAdif(e.target.files[0])}
                           ref={adifInputRef}

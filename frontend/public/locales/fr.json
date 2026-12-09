@@ -499,7 +499,8 @@
     "title": "{{count}} QSO rejetés et non importés",
     "reason": {
       "OUTSIDE_EVENT_DATE": "date en dehors du jour de l'événement (tolérance de 12 heures)",
-      "INVALID_DATE": "date non valide"
+      "INVALID_DATE": "date non valide",
+      "DUPLICATE": "QSO en double (même indicatif et bande en moins de 2 minutes)"
     }
   }
 }

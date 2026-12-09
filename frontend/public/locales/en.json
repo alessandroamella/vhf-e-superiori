@@ -502,7 +502,8 @@
     "title": "{{count}} QSOs were rejected and will not be imported",
     "reason": {
       "OUTSIDE_EVENT_DATE": "date outside the event day (12 hour tolerance)",
-      "INVALID_DATE": "invalid date"
+      "INVALID_DATE": "invalid date",
+      "DUPLICATE": "duplicate QSO (same callsign and band within 2 minutes)"
     }
   }
 }

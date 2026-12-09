@@ -502,7 +502,8 @@
     "title": "{{count}} QSO scartati e non importati",
     "reason": {
       "OUTSIDE_EVENT_DATE": "data fuori dal giorno dell'evento (tolleranza 12 ore)",
-      "INVALID_DATE": "data non valida"
+      "INVALID_DATE": "data non valida",
+      "DUPLICATE": "QSO già presente (stesso nominativo e banda entro 2 minuti)"
     }
   }
 }
