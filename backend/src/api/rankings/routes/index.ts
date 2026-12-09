@@ -4,7 +4,7 @@ import { param } from "express-validator";
 import { BAD_REQUEST, INTERNAL_SERVER_ERROR } from "http-status";
 import moment from "moment";
 import { logger } from "../../../shared";
-import { type OdxEntry, topOdx } from "../../../utils/distance";
+import { topOdx } from "../../../utils/distance";
 import type { UserDoc } from "../../auth/models";
 import { Errors } from "../../errors";
 import Event, { EventDoc } from "../../event/models";
