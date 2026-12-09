@@ -268,7 +268,8 @@ router.post(
           continue;
         }
 
-        const qsoMoment = moment(
+        // ADIF dates/times are UTC
+        const qsoMoment = moment.utc(
           `${q.qso_date}-${q.time_on}`,
           "YYYYMMDD-HHmmss", // date is YYYYMMDD, time is HHMMSS
         );
@@ -536,8 +537,8 @@ router.get(
           call: q.callsign,
           mode: q.mode,
           band: q.band,
-          qso_date: moment(q.qsoDate).format("YYYYMMDD"),
-          time_on: moment(q.qsoDate).format("HHmmss"),
+          qso_date: moment.utc(q.qsoDate).format("YYYYMMDD"),
+          time_on: moment.utc(q.qsoDate).format("HHmmss"),
         };
       }),
     };

@@ -332,9 +332,12 @@ router.post(
         // Parse QSO date/time
         let qsoDate: Date;
         try {
-          const dateStr = record.qso_date || moment().format("YYYYMMDD");
+          const dateStr = record.qso_date || moment.utc().format("YYYYMMDD");
           const timeStr = record.time_on || "0000";
-          qsoDate = moment(`${dateStr}-${timeStr}`, "YYYYMMDD-HHmmss").toDate();
+          // ADIF dates/times are UTC
+          qsoDate = moment
+            .utc(`${dateStr}-${timeStr}`, "YYYYMMDD-HHmmss")
+            .toDate();
         } catch {
           logger.warn(
             `Invalid date/time for QSO with ${record.call}, using current time`,
