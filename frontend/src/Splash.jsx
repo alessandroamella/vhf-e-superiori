@@ -29,7 +29,7 @@ const Splash = ({ ready }) => {
 
   return (
     <motion.div
-      className={`splashLeave absolute z-50 transition-transform duration-1000 ease-in bg-gray-900 text-white first-letter flex top-0 left-0 right-0 overflow-hidden ${
+      className={`splashLeave absolute z-50 transition-transform duration-300 ease-in bg-gray-900 text-white first-letter flex top-0 left-0 right-0 overflow-hidden ${
         ready ? "-translate-y-full" : ""
       }`}
       initial="hidden"
