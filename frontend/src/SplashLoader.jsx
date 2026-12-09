@@ -1,12 +1,24 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { useLocation } from "react-router";
 import Splash from "./Splash";
 
+const SPLASH_KEY = "splashShown";
+const MIN_DISPLAY_MS = 400;
+const SLIDE_MS = 300;
+
+const readSplashShown = () => {
+  try {
+    return sessionStorage.getItem(SPLASH_KEY) === "1";
+  } catch {
+    return false;
+  }
+};
+
 const SplashWrapper = ({ children }) => {
-  const location = useLocation();
-  const [showSplash, setShowSplash] = useState(true);
-  const [ready, setReady] = useState(false);
+  // Show the splash only once per browser session
+  const [skipSplash] = useState(readSplashShown);
+  const [showSplash, setShowSplash] = useState(!skipSplash);
+  const [ready, setReady] = useState(skipSplash);
   const [translationsLoaded, setTranslationsLoaded] = useState(false);
   const { i18n } = useTranslation();
 
@@ -18,31 +30,38 @@ const SplashWrapper = ({ children }) => {
   }, [i18n.isInitialized]);
 
   useEffect(() => {
-    const isHomepage = location.pathname === "/";
-    const minDisplayTime = 1000 * (isHomepage ? 3 : 2); // 3 seconds for homepage, 2 seconds for others
+    if (skipSplash) return;
 
     // Prevent scrolling during splash
-    if (showSplash) {
-      document.body.style.overflow = "hidden";
-    }
+    document.body.style.overflow = "hidden";
 
+    let slideTimer;
     const timer = setTimeout(() => {
       setReady(true); // Start the slide-out animation
 
       // Wait for the animation to complete before removing the splash
-      setTimeout(() => {
+      slideTimer = setTimeout(() => {
         setShowSplash(false);
-        // Re-enable scrolling
         document.body.style.overflow = "unset";
-      }, 1000); // Give 1 second for the slide animation to complete
-    }, minDisplayTime);
+        try {
+          sessionStorage.setItem(SPLASH_KEY, "1");
+        } catch {
+          // sessionStorage unavailable, splash will show again next load
+        }
+      }, SLIDE_MS);
+    }, MIN_DISPLAY_MS);
 
     return () => {
       clearTimeout(timer);
+      clearTimeout(slideTimer);
       // Cleanup: ensure scrolling is re-enabled
       document.body.style.overflow = "unset";
     };
-  }, [location.pathname, showSplash]);
+  }, [skipSplash]);
+
+  if (skipSplash) {
+    return <>{children}</>;
+  }
 
   return (
     <>

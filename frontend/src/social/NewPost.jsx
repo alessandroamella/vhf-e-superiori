@@ -48,13 +48,15 @@ const NewPost = () => {
   const [showVerificationModal, setShowVerificationModal] = useState(false);
 
   useEffect(() => {
-    window.addEventListener("beforeunload", (e) => {
+    const handleBeforeUnload = (e) => {
       e?.preventDefault();
       if (e) {
         e.returnValue = ""; // Legacy method for cross browser support
       }
       return ""; // Legacy method for cross browser support
-    });
+    };
+    window.addEventListener("beforeunload", handleBeforeUnload);
+    return () => window.removeEventListener("beforeunload", handleBeforeUnload);
   }, []);
 
   const { register, handleSubmit, formState, watch } = useForm();

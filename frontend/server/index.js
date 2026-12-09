@@ -11,17 +11,12 @@ ViteExpress.config({
 
 const port = Number(process.env.PORT);
 
-const backendUrl = process.env.BACKEND_URL;
-
 if (!port) {
   throw new Error("PORT environment variable is required");
-} else if (!backendUrl) {
-  throw new Error("BACKEND_URL environment variable is required");
 }
 
 console.log("NODE_ENV:", process.env.NODE_ENV);
 console.log("PORT:", port);
-console.log("BACKEND_URL:", backendUrl);
 
 // Secure the app with Helmet and configure Content Security Policy
 app.use(
@@ -53,7 +48,6 @@ app.use(
           "https://*.googleapis.com",
           "https://www.googletagmanager.com",
           "https://*.google-analytics.com",
-          "https://checkip.amazonaws.com",
           "blob:",
         ],
         fontSrc: ["'self'", "https://fonts.gstatic.com", "data:"],

@@ -58,7 +58,7 @@ const BlogPostEditor = ({ blogPost }) => {
   const [_tag, _setTag] = useState("");
   const [tags, setTags] = useState(blogPost?.tags || cookies.tags || []);
 
-  const [postPics, setPostPics] = useState();
+  const [postPics, setPostPics] = useState([]);
 
   useEffect(() => {
     // set cookies on change
@@ -143,7 +143,7 @@ const BlogPostEditor = ({ blogPost }) => {
       setPostPic(image);
       return image;
     } else {
-      setPostPics([...postPics, image]);
+      setPostPics((prev) => [...(prev || []), image]);
       return window.URL.createObjectURL(image);
     }
   }

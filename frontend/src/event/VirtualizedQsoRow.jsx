@@ -26,6 +26,7 @@ const VirtualizedQsoRow = ({ index, style, data }) => {
   } = data;
 
   const q = qsos[index];
+  const hasAdminRights = user?.isAdmin || user?.isDev;
 
   return (
     <div style={style}>
@@ -51,6 +52,7 @@ const VirtualizedQsoRow = ({ index, style, data }) => {
         <div
           className="flex-shrink-0 flex justify-center items-center"
           style={{ width: "5%" }}
+          onClick={(e) => e.stopPropagation()}
         >
           <Checkbox
             value={q._id}
@@ -61,7 +63,7 @@ const VirtualizedQsoRow = ({ index, style, data }) => {
         </div>
 
         {/* Station (Admin only) */}
-        {user?.isAdmin && (
+        {hasAdminRights && (
           <div
             className="flex-shrink-0 text-sm text-gray-900 dark:text-white"
             style={{ width: "12%" }}
@@ -73,7 +75,7 @@ const VirtualizedQsoRow = ({ index, style, data }) => {
         {/* Callsign */}
         <div
           className={`flex-shrink-0 font-medium text-gray-900 dark:text-white`}
-          style={{ width: user?.isAdmin ? "15%" : "18%" }}
+          style={{ width: hasAdminRights ? "15%" : "18%" }}
         >
           {q.callsign}
         </div>
@@ -81,7 +83,7 @@ const VirtualizedQsoRow = ({ index, style, data }) => {
         {/* Date */}
         <div
           className={`flex-shrink-0 text-sm text-gray-900 dark:text-white`}
-          style={{ width: user?.isAdmin ? "20%" : "25%" }}
+          style={{ width: hasAdminRights ? "20%" : "25%" }}
         >
           {formatInTimeZone(q.qsoDate, "UTC", "yyyy-MM-dd HH:mm")}
         </div>
@@ -89,7 +91,7 @@ const VirtualizedQsoRow = ({ index, style, data }) => {
         {/* Band */}
         <div
           className={`flex-shrink-0 text-sm text-gray-900 dark:text-white`}
-          style={{ width: user?.isAdmin ? "12%" : "15%" }}
+          style={{ width: hasAdminRights ? "12%" : "15%" }}
         >
           {q.band || q.frequency}
         </div>
@@ -97,7 +99,7 @@ const VirtualizedQsoRow = ({ index, style, data }) => {
         {/* Mode */}
         <div
           className={`flex-shrink-0 text-sm text-gray-900 dark:text-white`}
-          style={{ width: user?.isAdmin ? "10%" : "12%" }}
+          style={{ width: hasAdminRights ? "10%" : "12%" }}
         >
           {q.mode}
         </div>
@@ -105,7 +107,7 @@ const VirtualizedQsoRow = ({ index, style, data }) => {
         {/* Locator */}
         <div
           className={`flex-shrink-0 text-sm text-gray-900 dark:text-white`}
-          style={{ width: user?.isAdmin ? "12%" : "15%" }}
+          style={{ width: hasAdminRights ? "12%" : "15%" }}
         >
           {q.toLocator}
         </div>
@@ -113,7 +115,7 @@ const VirtualizedQsoRow = ({ index, style, data }) => {
         {/* RST */}
         <div
           className={`flex-shrink-0 text-sm text-gray-900 dark:text-white`}
-          style={{ width: user?.isAdmin ? "10%" : "12%" }}
+          style={{ width: hasAdminRights ? "10%" : "12%" }}
         >
           {q.rst}
         </div>
@@ -121,14 +123,18 @@ const VirtualizedQsoRow = ({ index, style, data }) => {
         {/* Actions */}
         <div
           className={`flex justify-center items-center gap-1`}
-          style={{ width: user?.isAdmin ? "14%" : "8%" }}
+          style={{ width: hasAdminRights ? "14%" : "8%" }}
         >
-          {(user?.isAdmin || user?.isDev || user?._id === q.fromStation) && (
+          {(hasAdminRights ||
+            user?._id === (q.fromStation?._id ?? q.fromStation)) && (
             <Button
               color="light"
               size="sm"
               className="bg-gray-200 border-gray-200 hover:bg-gray-300"
-              onClick={() => onEdit(q)}
+              onClick={(e) => {
+                e.stopPropagation();
+                onEdit(q);
+              }}
             >
               <Tooltip content="Modifica QSO">
                 <FaEdit />
@@ -147,7 +153,10 @@ const VirtualizedQsoRow = ({ index, style, data }) => {
                     : "info"
             }
             disabled={eqslSending.get(q._id) === "sending"}
-            onClick={() => forceSendEqsl(q)}
+            onClick={(e) => {
+              e.stopPropagation();
+              forceSendEqsl(q);
+            }}
             className={`transition-all ${
               q.emailSent ? "bg-gray-200 border-gray-200 hover:bg-gray-300" : ""
             }`}
@@ -186,7 +195,11 @@ const VirtualizedQsoRow = ({ index, style, data }) => {
 
           {q.emailSent && (
             <Tooltip content="Apri eQSL">
-              <Link to={`/qso/${q._id}`} target="_blank">
+              <Link
+                to={`/qso/${q._id}`}
+                target="_blank"
+                onClick={(e) => e.stopPropagation()}
+              >
                 <Button
                   color="light"
                   className="bg-gray-200 border-gray-200 hover:bg-gray-300"

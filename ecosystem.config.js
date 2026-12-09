@@ -2,7 +2,7 @@ module.exports = {
   apps: [
     {
       name: "vhf-backend",
-      script: "npm",
+      script: "pnpm",
       args: "run start:backend",
       cwd: "./",
       instances: 1,
@@ -15,7 +15,7 @@ module.exports = {
     },
     {
       name: "vhf-frontend",
-      script: "npm",
+      script: "pnpm",
       args: "run start:frontend-server",
       cwd: "./",
       instances: 1,

@@ -156,14 +156,16 @@ const Signup = () => {
   }, []); // Empty dependency array - only run on mount
 
   useEffect(() => {
-    window.addEventListener("beforeunload", (event) => {
+    const handleBeforeUnload = (event) => {
       const e = event || window.event;
       e.preventDefault();
       if (e) {
         e.returnValue = ""; // Legacy method for cross browser support
       }
       return ""; // Legacy method for cross browser support
-    });
+    };
+    window.addEventListener("beforeunload", handleBeforeUnload);
+    return () => window.removeEventListener("beforeunload", handleBeforeUnload);
   }, []);
 
   useEffect(() => {

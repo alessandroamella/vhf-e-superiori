@@ -287,8 +287,13 @@ const Profile = () => {
   const myBeacons =
     user && Array.isArray(allBeacons)
       ? allBeacons.filter((b) => {
-          const ownerId = typeof b.owner === "object" ? b.owner?._id : b.owner;
-          return ownerId && String(ownerId) === String(user._id);
+          const owner =
+            typeof b.owner === "object" ? b.owner?.callsign : b.owner;
+          return (
+            String(owner || "")
+              .trim()
+              .toUpperCase() === String(user.callsign || "").toUpperCase()
+          );
         })
       : [];
 
