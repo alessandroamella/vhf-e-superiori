@@ -1,4 +1,4 @@
-import { modelOptions, prop, Ref, Severity } from "@typegoose/typegoose";
+import { index, modelOptions, prop, Ref, Severity } from "@typegoose/typegoose";
 import { EventClass } from "../../event/models";
 
 /**
@@ -30,6 +30,8 @@ import { EventClass } from "../../event/models";
  *            type: boolean
  *            description: Whether this join request was approved (send email)
  */
+@index({ forEvent: 1, fromUser: 1 })
+@index({ fromUser: 1 })
 @modelOptions({
   schemaOptions: { timestamps: true },
   options: { allowMixed: Severity.ERROR, customName: "JoinRequest" },

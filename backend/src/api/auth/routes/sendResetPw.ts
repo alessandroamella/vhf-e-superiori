@@ -9,6 +9,7 @@ import EmailService from "../../email";
 import { Errors } from "../../errors";
 import { createError, validate } from "../../helpers";
 import checkCaptcha from "../../middlewares/checkCaptcha";
+import { passwordResetLimiter } from "../../middlewares/rateLimit";
 import { User } from "../models";
 
 const router = Router();
@@ -56,6 +57,7 @@ const PW_RESET_EXPIRATION_MINUTES = 15;
  */
 router.post(
   "/",
+  passwordResetLimiter,
   body("email").isString().trim().isEmail(),
   body("token").isString().notEmpty(),
   validate,

@@ -19,6 +19,7 @@ import mapRoutes from "../map/routes";
 import errorHandler from "../middlewares/errorHandler";
 import impersonate from "../middlewares/impersonate";
 import populateUser from "../middlewares/populateUser";
+import { apiLimiter } from "../middlewares/rateLimit";
 import postRoutes from "../post/routes";
 import qrzRoutes from "../qrz/routes";
 import qsoRoutes from "../qso/routes";
@@ -71,6 +72,8 @@ router.use(
     stream: { write: (m) => logger.debug(m.trim()) },
   }),
 );
+
+router.use(apiLimiter);
 
 router.use(bodyParser.urlencoded({ extended: false }));
 router.use(bodyParser.json());

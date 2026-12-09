@@ -5,3 +5,4 @@ build
 dist
 logs/*
 *.test.*
+!backend/test/**/*.test.ts

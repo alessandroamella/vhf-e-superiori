@@ -1,5 +1,6 @@
 import {
   getModelForClass,
+  index,
   modelOptions,
   prop,
   Ref,
@@ -67,6 +68,7 @@ import {
  *            description: Date when the edit was made
  */
 
+@index({ forBeacon: 1, editDate: -1 })
 @modelOptions({
   schemaOptions: { timestamps: true },
   options: { allowMixed: Severity.ERROR, customName: "BeaconProperties" },

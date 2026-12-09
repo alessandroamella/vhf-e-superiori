@@ -5,6 +5,7 @@ import passport from "passport";
 import { logger } from "../../../shared";
 import { createError, validate } from "../../helpers";
 import checkCaptcha from "../../middlewares/checkCaptcha";
+import { signupLimiter } from "../../middlewares/rateLimit";
 import returnUserWithPosts from "../../middlewares/returnUserWithPosts";
 import createSchema from "../schemas/createSchema";
 
@@ -79,6 +80,7 @@ const router = Router();
  */
 router.post(
   "/",
+  signupLimiter,
   checkSchema(createSchema),
   body("token").isString().notEmpty(),
   validate,
