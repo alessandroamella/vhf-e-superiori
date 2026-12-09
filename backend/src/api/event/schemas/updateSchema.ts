@@ -1,8 +1,11 @@
+import { Schema } from "express-validator";
 import createSchema from "./createSchema";
 
-const updateSchema = createSchema;
-for (const key in createSchema) {
-  updateSchema[key] = createSchema[key];
-  updateSchema[key].optional = { options: {} };
-}
+// shallow-copy each field so createSchema is NOT mutated
+const updateSchema: Schema = Object.fromEntries(
+  Object.entries(createSchema).map(([k, v]) => [
+    k,
+    { ...v, optional: { options: {} } },
+  ]),
+);
 export default updateSchema;
