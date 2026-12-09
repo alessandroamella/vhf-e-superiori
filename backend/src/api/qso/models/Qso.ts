@@ -1,6 +1,7 @@
 import { unlink } from "node:fs/promises";
 import {
   DocumentType,
+  index,
   modelOptions,
   pre,
   prop,
@@ -118,6 +119,11 @@ import { qrz } from "../../qrz";
  *            description: UUID of the ADIF import request that created the QSO (audit, read-only)
  */
 
+@index({ event: 1, callsign: 1 })
+@index({ event: 1, fromStation: 1 })
+@index({ fromStation: 1 })
+@index({ callsign: 1 })
+@index({ fromStationCallsignOverride: 1 })
 @modelOptions({
   schemaOptions: { timestamps: true },
   options: { customName: "Qso" },

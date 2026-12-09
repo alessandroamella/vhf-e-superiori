@@ -111,7 +111,13 @@ export class PasswordReset {
   logger.debug(`Parsed phone number: ${this.phoneNumber}`);
 })
 export class UserClass {
-  @prop({ required: true, minlength: 1, maxlength: 10, uppercase: true })
+  @prop({
+    required: true,
+    minlength: 1,
+    maxlength: 10,
+    uppercase: true,
+    index: true,
+  })
   public callsign!: string; // without prefix or suffix
 
   @prop({ required: false })
