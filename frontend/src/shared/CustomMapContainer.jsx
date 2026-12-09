@@ -1,6 +1,7 @@
 import PropTypes from "prop-types";
 import { useEffect, useRef, useState } from "react";
 import { MapContainer as LeafletMapContainer, TileLayer } from "react-leaflet";
+import MaidenheadToggle from "./MaidenheadToggle";
 
 const CustomMapContainer = ({ children, ...props }) => {
   const [height, setHeight] = useState(400);
@@ -30,6 +31,7 @@ const CustomMapContainer = ({ children, ...props }) => {
           referrerPolicy="strict-origin-when-cross-origin"
           attribution='&copy; <a href="http://osm.org/copyright">OpenStreetMap</a> contributors'
         />
+        <MaidenheadToggle />
         {children}
       </LeafletMapContainer>
     </div>

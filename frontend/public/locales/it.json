@@ -505,5 +505,6 @@
       "INVALID_DATE": "data non valida",
       "DUPLICATE": "QSO già presente (stesso nominativo e banda entro 2 minuti)"
     }
-  }
+  },
+  "maidenheadGrid": "Griglia locatori"
 }

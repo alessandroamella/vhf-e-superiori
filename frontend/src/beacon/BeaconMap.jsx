@@ -10,6 +10,7 @@ import { MapContainer, Marker, Popup, TileLayer, useMap } from "react-leaflet";
 import ReactPlaceholder from "react-placeholder";
 import { Link } from "react-router";
 import { getErrorStr } from "../shared";
+import MaidenheadToggle from "../shared/MaidenheadToggle";
 import MapWatermark from "../shared/MapWatermark";
 
 // Fit the map viewport around all beacon markers.
@@ -141,6 +142,7 @@ const BeaconMap = () => {
 
                   <FitBounds positions={positions} />
                   <MapWatermark />
+                  <MaidenheadToggle />
                 </MapContainer>
               </div>
             )}

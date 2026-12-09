@@ -501,5 +501,6 @@
       "INVALID_DATE": "data invalida",
       "DUPLICATE": "duplicate QSO (same callsign and band within 2 minutes)"
     }
-  }
+  },
+  "maidenheadGrid": "Locator grid"
 }

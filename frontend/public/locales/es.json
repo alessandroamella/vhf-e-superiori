@@ -502,5 +502,6 @@
       "INVALID_DATE": "fecha no válida",
       "DUPLICATE": "QSO duplicado (mismo indicativo y banda en 2 minutos)"
     }
-  }
+  },
+  "maidenheadGrid": "Locator grid"
 }

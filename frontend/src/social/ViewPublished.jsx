@@ -40,6 +40,7 @@ import {
 import { getErrorStr } from "../shared";
 import CallsignLoading from "../shared/CallsignLoading";
 import { formatInTimeZone } from "../shared/formatInTimeZone";
+import MaidenheadToggle from "../shared/MaidenheadToggle";
 import MapPrint from "../shared/MapPrint";
 import StationMapMarker from "../shared/StationMapMarker";
 import FeedCard from "./FeedCard";
@@ -567,6 +568,7 @@ const ViewPublished = () => {
                             weight={2} // make a bit thinner
                           />
                         ))}
+                        <MaidenheadToggle />
                       </MapContainer>
                       <div className="flex items-center gap-1 w-full mt-2 justify-center md:justify-end">
                         <div className="flex items-center gap-1 w-full mt-2 justify-center md:justify-end">

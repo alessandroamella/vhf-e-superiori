@@ -26,6 +26,7 @@ import {
 } from "react-share";
 import { getErrorStr } from "../shared";
 import { formatInTimeZone } from "../shared/formatInTimeZone";
+import MaidenheadToggle from "../shared/MaidenheadToggle";
 import MapWatermark from "../shared/MapWatermark";
 import StationMapMarker from "../shared/StationMapMarker";
 
@@ -280,6 +281,7 @@ const Qso = () => {
                     />
 
                     <MapWatermark />
+                    <MaidenheadToggle />
                   </MapContainer>
                 </div>
               ) : (
