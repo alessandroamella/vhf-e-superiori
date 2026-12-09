@@ -480,7 +480,11 @@ export function convertEdiToAdif(ediContent: string): string {
       headerStringParts.push(formattedField);
     }
   }
-  adifOutput.push(`${headerStringParts.join("")}<EOH>\n`);
+  // ADIF: a file starting with "<" has NO header, so the header fields
+  // would be parsed as a bogus first record. Start with a text line.
+  adifOutput.push(
+    `Converted from EDI (REG1TEST)\n${headerStringParts.join("")}<EOH>\n`,
+  );
 
   // Convert EDI QSO records to ADIF QSO records
   for (const ediQso of ediQsoRecords) {
@@ -495,6 +499,9 @@ export function convertEdiToAdif(ediContent: string): string {
     if (adifTime) qsoFieldStrings.push(formatAdifField("TIME_ON", adifTime));
 
     if (ediQso.call) qsoFieldStrings.push(formatAdifField("CALL", ediQso.call));
+    // Own locator on every record (header-level fields aren't per-QSO)
+    if (ediHeader.PWWLo)
+      qsoFieldStrings.push(formatAdifField("MY_GRIDSQUARE", ediHeader.PWWLo));
 
     // Band (from EDI header's PBand)
     if (ediHeader.PBand) {
