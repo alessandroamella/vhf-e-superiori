@@ -37,7 +37,7 @@ export const loginLimiter = build(15 * MINUTE, 10, (req) => {
   return `${getClientIp(req)}|${callsign}`;
 });
 
-export const signupLimiter = build(HOUR, 5);
+export const signupLimiter = build(HOUR, 20);
 export const passwordResetLimiter = build(HOUR, 5);
 export const publicMapLimiter = build(HOUR, 10);
 export const apiLimiter = build(MINUTE, 600);
