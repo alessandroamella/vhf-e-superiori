@@ -4,6 +4,7 @@ import { param } from "express-validator";
 import { BAD_REQUEST, INTERNAL_SERVER_ERROR } from "http-status";
 import moment, { Moment } from "moment";
 import { logger } from "../../../shared";
+import { type OdxEntry, topOdx } from "../../../utils/distance";
 import type { UserDoc } from "../../auth/models";
 import { Errors } from "../../errors";
 import Event, { EventDoc } from "../../event/models";
@@ -17,7 +18,11 @@ const router = Router();
 // In-memory cache for yearly rankings, per year
 type YearlyRankingsCacheEntry = {
   date: Moment;
-  data: { stationRankings: Ranking[]; userRankings: Ranking[] };
+  data: {
+    stationRankings: Ranking[];
+    userRankings: Ranking[];
+    odx?: OdxEntry[];
+  };
 };
 const yearlyRankingsCache = new Map<number, YearlyRankingsCacheEntry>();
 const CACHE_EXPIRATION_MS = 5 * 60 * 1000; // 5 minutes (current year)
@@ -230,7 +235,10 @@ router.get(
       stations,
     );
 
-    res.json({ event, rankings: { stationRankings, userRankings } });
+    res.json({
+      event,
+      rankings: { stationRankings, userRankings, odx: topOdx(qsos) },
+    });
   },
 );
 
@@ -337,6 +345,7 @@ router.get("/", async (req, res) => {
     }
   >();
 
+  const allYearQsos: QsoDoc[] = [];
   for (const event of events) {
     logger.debug(`Processing event ${event._id} for yearly rankings`);
 
@@ -352,6 +361,8 @@ router.get("/", async (req, res) => {
       path: "fromStation",
       select: "callsign isDev isAdmin",
     });
+
+    allYearQsos.push(...qsos);
 
     const stations = await JoinRequest.find({
       forEvent: event._id,
@@ -422,7 +433,11 @@ router.get("/", async (req, res) => {
       }),
   );
 
-  const rankingsData = { stationRankings, userRankings };
+  const rankingsData = {
+    stationRankings,
+    userRankings,
+    odx: topOdx(allYearQsos),
+  };
   yearlyRankingsCache.set(year, { date: moment(), data: rankingsData });
   res.json({ event: null, rankings: rankingsData });
 });
