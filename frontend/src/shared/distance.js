@@ -1,4 +1,5 @@
-const EARTH_RADIUS_KM = 6371;
+// same radius as geolib (backend ODX + eQSL email distance) so numbers match
+const EARTH_RADIUS_KM = 6378.137;
 
 const toRad = (d) => (d * Math.PI) / 180;
 const toDeg = (r) => (r * 180) / Math.PI;

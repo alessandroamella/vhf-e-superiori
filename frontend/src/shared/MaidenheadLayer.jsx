@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef } from "react";
 import { useMap, useMapEvents } from "react-leaflet";
 import { latLonToLocator, squareToSouthWest } from "./maidenhead";
 
-const MAX_CELLS = 500;
+const MAX_CELLS = 250;
 
 // step sizes in degrees and locator precision
 const LEVELS = [
@@ -13,7 +13,7 @@ const LEVELS = [
   { lon: 5 / 60, lat: 2.5 / 60, precision: 6, font: 10 },
 ];
 
-const levelForZoom = (zoom) => (zoom < 5 ? 0 : zoom < 10 ? 1 : 2);
+const levelForZoom = (zoom) => (zoom < 6 ? 0 : zoom < 11 ? 1 : 2);
 
 const countCells = (level, b) => {
   const cols = Math.ceil((b.east - b.west) / level.lon) + 1;
@@ -45,7 +45,7 @@ const MaidenheadLayer = ({ highlight }) => {
     while (idx > 0 && countCells(LEVELS[idx], b) > MAX_CELLS) idx--;
     const level = LEVELS[idx];
 
-    if (zoom >= 5 && Array.isArray(highlight)) {
+    if (zoom >= 6 && Array.isArray(highlight)) {
       for (const sq of highlight) {
         const sw = squareToSouthWest(sq);
         if (!sw) continue;
