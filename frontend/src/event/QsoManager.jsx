@@ -107,6 +107,37 @@ const QsoManager = () => {
   const [event, setEvent] = useState(false);
   const [qsos, setQsos] = useState(false);
 
+  // Map data: one polyline per QSO, but one marker per unique station
+  // (otherwise N QSOs => 2N markers stacked on the activator's position)
+  const { mapQsos, mapStations } = useMemo(() => {
+    const mq = Array.isArray(qsos)
+      ? qsos.filter(
+          (q) =>
+            q.fromStationLat &&
+            q.fromStationLon &&
+            q.toStationLat &&
+            q.toStationLon,
+        )
+      : [];
+    const stations = new Map();
+    const add = (callsign, lat, lon, locator) => {
+      const key = `${callsign}|${lat.toFixed(4)}|${lon.toFixed(4)}`;
+      if (!stations.has(key)) {
+        stations.set(key, { key, callsign, lat, lon, locator });
+      }
+    };
+    for (const q of mq) {
+      add(
+        q.fromStationCallsignOverride || q.fromStation?.callsign,
+        q.fromStationLat,
+        q.fromStationLon,
+        q.fromLocator,
+      );
+      add(q.callsign, q.toStationLat, q.toStationLon, q.toLocator);
+    }
+    return { mapQsos: mq, mapStations: [...stations.values()] };
+  }, [qsos]);
+
   const [hasPermission, setHasPermission] = useState(false);
 
   const [highlighted, setHighlighted] = useState(null);
@@ -2096,44 +2127,28 @@ const QsoManager = () => {
                         attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
                       />
 
-                      {qsos
-                        .filter(
-                          (q) =>
-                            q.fromStationLat &&
-                            q.fromStationLon &&
-                            q.toStationLat &&
-                            q.toStationLon,
-                        )
-                        .map((q) => (
-                          <>
-                            <Polyline
-                              positions={[
-                                [q.fromStationLat, q.fromStationLon],
-                                [q.toStationLat, q.toStationLon],
-                              ]}
-                              color="blue"
-                              weight={2} // make a bit thinner
-                            />
+                      {mapQsos.map((q) => (
+                        <Polyline
+                          key={q._id}
+                          positions={[
+                            [q.fromStationLat, q.fromStationLon],
+                            [q.toStationLat, q.toStationLon],
+                          ]}
+                          color="blue"
+                          weight={2} // make a bit thinner
+                        />
+                      ))}
 
-                            <StationMapMarker
-                              callsign={
-                                q.fromStationCallsignOverride ||
-                                q.fromStation.callsign
-                              }
-                              lat={q.fromStationLat}
-                              lon={q.fromStationLon}
-                              locator={q.fromLocator}
-                              iconRescaleFactor={0.5}
-                            />
-                            <StationMapMarker
-                              callsign={q.callsign}
-                              lat={q.toStationLat}
-                              lon={q.toStationLon}
-                              locator={q.toLocator}
-                              iconRescaleFactor={0.5}
-                            />
-                          </>
-                        ))}
+                      {mapStations.map((st) => (
+                        <StationMapMarker
+                          key={st.key}
+                          callsign={st.callsign}
+                          lat={st.lat}
+                          lon={st.lon}
+                          locator={st.locator}
+                          iconRescaleFactor={0.5}
+                        />
+                      ))}
 
                       <MapWatermark />
                     </MapContainer>
