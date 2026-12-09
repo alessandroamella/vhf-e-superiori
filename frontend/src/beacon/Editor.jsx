@@ -22,6 +22,7 @@ import {
   useSearchParams,
 } from "react-router";
 import { getErrorStr } from "../shared";
+import MaidenheadToggle from "../shared/MaidenheadToggle";
 import MapWatermark from "../shared/MapWatermark";
 import useUserStore from "../stores/userStore";
 
@@ -744,6 +745,7 @@ const BeaconEditor = () => {
                       }}
                     />
 
+                    <MaidenheadToggle />
                     <MapWatermark />
                   </MapContainer>
                 </div>

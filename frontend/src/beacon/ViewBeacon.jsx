@@ -11,6 +11,7 @@ import ReactPlaceholder from "react-placeholder";
 import { Link, useNavigate, useParams } from "react-router";
 import { getErrorStr } from "../shared";
 import { formatInTimeZone } from "../shared/formatInTimeZone";
+import MaidenheadToggle from "../shared/MaidenheadToggle";
 import MapWatermark from "../shared/MapWatermark";
 import useUserStore from "../stores/userStore";
 
@@ -268,6 +269,7 @@ const ViewBeacon = () => {
                         </Popup>
                       </Marker>
 
+                      <MaidenheadToggle />
                       <MapWatermark />
                     </MapContainer>
                   </div>
