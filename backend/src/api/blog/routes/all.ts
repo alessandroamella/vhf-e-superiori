@@ -3,6 +3,7 @@ import { query } from "express-validator";
 import { INTERNAL_SERVER_ERROR } from "http-status";
 import { FilterQuery } from "mongoose";
 import { logger } from "../../../shared/logger";
+import { escapeRegex } from "../../../utils/escape";
 import { createError, validate } from "../../helpers";
 import { BlogPost } from "../models";
 import { BlogPostClass } from "../models/BlogPost";
@@ -63,7 +64,7 @@ router.get(
   query("limit").optional().isInt().toInt(),
   query("offset").optional().isInt().toInt(),
   query("fromUser").optional().isMongoId(),
-  query("q").optional().isString().trim().escape(),
+  query("q").optional().isString().trim().isLength({ max: 100 }),
   validate,
   async (req, res) => {
     try {
@@ -74,10 +75,15 @@ router.get(
       if (req.query.fromUser) query.fromUser = req.query.fromUser;
       if (req.query.q) {
         query.$or = [
-          { title: { $regex: req.query.q as string, $options: "i" } },
+          {
+            title: {
+              $regex: escapeRegex(req.query.q as string),
+              $options: "i",
+            },
+          },
           {
             contentMd: {
-              $regex: req.query.q as string,
+              $regex: escapeRegex(req.query.q as string),
               $options: "i",
             },
           },

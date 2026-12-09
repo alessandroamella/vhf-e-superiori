@@ -6,6 +6,7 @@ import moment from "moment-timezone";
 import type { SendMailOptions, Transporter } from "nodemailer";
 import nodemailer from "nodemailer";
 import { envs, logger } from "../../shared";
+import { escapeHtml, escapeRegex } from "../../utils/escape";
 import type { UserDoc } from "../auth/models";
 import type { CommentDoc } from "../comment/models";
 import EqslPic from "../eqsl/eqsl";
@@ -136,7 +137,10 @@ export class EmailService {
     // replace params with their values
     if (name.endsWith(".html")) {
       return Object.entries(params).reduce(
-        (acc, [key, value]) => acc.replace(new RegExp(key, "g"), value),
+        (acc, [key, value]) =>
+          acc.replace(new RegExp(escapeRegex(key), "g"), () =>
+            escapeHtml(value),
+          ),
         text,
       );
     } else if (name.endsWith(".ejs")) {
@@ -541,18 +545,18 @@ export class EmailService {
       subject: "Richiesta per stazione attivatrice",
       html:
         "<p>Ciao amministratore, l'utente " +
-        user.name +
+        escapeHtml(user.name) +
         ' <span style="font-weight: 600">' +
-        user.callsign +
+        escapeHtml(user.callsign) +
         "</span>, ha richiesto di partecipare come " +
         'stazione attivatrice all\'evento <span style="font-weight: 600">' +
-        event.name +
+        escapeHtml(event.name) +
         '</span> con l\'antenna "<span style="font-style: italic">' +
-        joinRequest.antenna +
+        escapeHtml(joinRequest.antenna) +
         '</span>"<br />' +
         'La richiesta è attualmente <span style="font-weight: 600">in attesa</span>.<br />' +
         'Puoi ricontattare l\'utente al numero <span style="font-weight: 600">' +
-        user.phoneNumber +
+        escapeHtml(user.phoneNumber) +
         "</span>.<br />" +
         "Se intendi accettare la richiesta, usa il modulo nel pannello amministratori " +
         '<a href="https://www.vhfesuperiori.eu/eventmanager">vhfesuperiori.eu/eventmanager</a>.</p>',
@@ -583,7 +587,7 @@ export class EmailService {
         ? `Nuova risposta da ${fromUser.callsign} al tuo commento`
         : `Nuovo commento da ${fromUser.callsign} al tuo post`,
       html: await EmailService.loadMailFromFile("comment.ejs", {
-        NOMINATIVO: fromUser.callsign,
+        NOMINATIVO: forUser.callsign,
         POSTID: post._id.toString(),
         POST: post.description,
         NOMINATIVO_COMMENTO: fromUser.callsign,
