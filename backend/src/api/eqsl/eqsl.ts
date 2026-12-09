@@ -7,6 +7,7 @@ import moment from "moment";
 import sharp from "sharp";
 import { v4 as uuidv4 } from "uuid";
 import { envs, logger } from "../../shared";
+import { sanitizeImText } from "../../utils/escape";
 import type { UserDoc } from "../auth/models";
 import { s3Client } from "../aws";
 import type { EventDoc } from "../event/models";
@@ -150,19 +151,19 @@ class EqslPic {
       outPath, // output image
       path.join(process.cwd(), "fonts/CourierPrime-BoldItalic.ttf"), // font path
       event?.offsetCallsign?.toString() || "69", // +y offset from center
-      qso.callsign,
+      sanitizeImText(qso.callsign, 20),
       filePath, // input image (eQSL card template)
       "320", // font size
       "#f05252", // text color
       "black", // text stroke color
-      text2, // text 2
+      sanitizeImText(text2), // text 2
       path.join(process.cwd(), "fonts/Roboto-Black.ttf"), // font path 2
       event?.offsetData?.toString() || offset2.toString(), // +y offset from center 2
       "55", // font size 2
       // "#ada41d", // text color 2
       "#dbaf5e", // text color 2
       "#332d23", // text stroke color 2
-      text3, // text 3
+      sanitizeImText(text3), // text 3
       path.join(process.cwd(), "fonts/Roboto-Black.ttf"), // font path 3
       event?.offsetFrom?.toString() || offset3.toString(), // +y offset from center 3
       "69", // font size 3
