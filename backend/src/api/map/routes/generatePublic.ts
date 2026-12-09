@@ -14,6 +14,7 @@ import type { EventDoc } from "../../event/models";
 import { createError, validate } from "../../helpers";
 import { location } from "../../location";
 import checkCaptcha from "../../middlewares/checkCaptcha";
+import { publicMapLimiter } from "../../middlewares/rateLimit";
 import { qrz } from "../../qrz";
 import type { QsoDoc } from "../../qso/models";
 import { telegramService } from "../../telegram/telegram.service";
@@ -94,6 +95,7 @@ type DummyEvent = Pick<
  */
 router.post(
   "/generate-adif-public",
+  publicMapLimiter,
   body("token").isString().notEmpty(),
   body("operatorCallsign").isString().trim().notEmpty(),
   body("eventTitle").isString().trim(),

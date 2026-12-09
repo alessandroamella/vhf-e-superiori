@@ -7,6 +7,7 @@ import { envs } from "../../../shared/envs";
 import { logger } from "../../../shared/logger";
 import { Errors } from "../../errors";
 import { createError, validate } from "../../helpers";
+import { loginLimiter } from "../../middlewares/rateLimit";
 import returnUserWithPosts from "../../middlewares/returnUserWithPosts";
 import { AuthOptions } from "../shared";
 
@@ -53,6 +54,7 @@ const router = Router();
  */
 router.post(
   "/",
+  loginLimiter,
   body("callsign")
     .isString()
     .isLength({ min: 1, max: 10 })
