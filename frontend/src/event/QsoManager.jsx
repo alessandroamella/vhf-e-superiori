@@ -939,8 +939,12 @@ const QsoManager = () => {
   const [allPredataInserted, setAllPredataInserted] = useState(false);
 
   const lastUpdatedLocator = useRef(locator);
+  // Only rewrite the position of existing QSOs when the user typed a new
+  // locator ("Modifica il tuo locatore"), never on page load / address lookup
+  const locatorEditedByUser = useRef(false);
   useEffect(() => {
     if (
+      !locatorEditedByUser.current ||
       isManuallySettingLocator ||
       !locator ||
       !event ||
@@ -954,6 +958,7 @@ const QsoManager = () => {
           locator,
         });
         lastUpdatedLocator.current = locator;
+        locatorEditedByUser.current = false;
         setCookie("locator", locator, {
           path: "/qsomanager",
           maxAge: 60 * 60 * 36, // 36 ore
@@ -1641,6 +1646,7 @@ const QsoManager = () => {
                                         placeholder="Locatore..."
                                         value={locator}
                                         onChange={(e) => {
+                                          locatorEditedByUser.current = true;
                                           setLocator(e.target.value);
                                           setCookie("locator", e.target.value, {
                                             path: "/qsomanager",
