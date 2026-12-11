@@ -101,9 +101,16 @@ const EVENT_PROJECTION = {
   updatedAt: 1,
 };
 
-/** All events, ascending by date (as the public events route). */
+// A debug event is dated in 2040: the frontend hides events at or after this date
+// (see frontend/src/homepage/index.jsx), so keep them out of SEO/LLM output too.
+const DEBUG_EVENTS_FROM = new Date("2040-01-01T00:00:00Z");
+
+/** All public events, ascending by date (as the public events route). */
 export async function getEvents(): Promise<EventData[]> {
-  const rows = (await Event.find({}, EVENT_PROJECTION)
+  const rows = (await Event.find(
+    { date: { $lt: DEBUG_EVENTS_FROM } },
+    EVENT_PROJECTION,
+  )
     .sort({ date: 1 })
     .lean()) as unknown as EventRow[];
   return rows.map(toEvent);
@@ -111,7 +118,7 @@ export async function getEvents(): Promise<EventData[]> {
 
 export async function getEvent(id: string): Promise<EventData | null> {
   const row = (await Event.findOne(
-    { _id: id },
+    { _id: id, date: { $lt: DEBUG_EVENTS_FROM } },
     EVENT_PROJECTION,
   ).lean()) as unknown as EventRow | null;
   return row ? toEvent(row) : null;
