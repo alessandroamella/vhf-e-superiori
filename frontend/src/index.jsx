@@ -34,7 +34,7 @@ import "leaflet/dist/leaflet.css";
 import "react-medium-image-zoom/dist/styles.css";
 import "react-placeholder/lib/reactPlaceholder.css";
 
-import { Suspense } from "react";
+import { lazy, Suspense } from "react";
 import { BrowserRouter, Route, Routes } from "react-router";
 import {
   EventsContext,
@@ -68,12 +68,16 @@ import "./ga4";
 import { CookiesProvider } from "react-cookie";
 import usePageTracking from "./hooks/usePageTracking";
 
+const Vetrina = lazy(() => import("./vetrina"));
+
 const AppRoutes = () => {
   usePageTracking();
   return (
     <SplashWrapper>
       <Suspense fallback={<SplashLoader />}>
         <Routes>
+          {/* kiosk page: full screen, no header/footer */}
+          <Route path="/vetrina" element={<Vetrina />} />
           <Route path="/" element={<Layout />}>
             <Route index element={<Homepage />} />
             <Route path="/login" element={<Login />} />

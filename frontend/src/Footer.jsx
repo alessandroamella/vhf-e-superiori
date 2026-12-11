@@ -57,6 +57,17 @@ const Footer = () => {
       <FaCircle className="hidden md:block scale-[.25] text-gray-700 dark:text-gray-300 mx-2" />
 
       <span className="text-center">
+        <Link
+          to="/vetrina"
+          className="underline decoration-dotted text-center hover:text-black hover:dark:text-white transition-colors"
+        >
+          {t("vetrina.footerLink")}
+        </Link>
+      </span>
+
+      <FaCircle className="hidden md:block scale-[.25] text-gray-700 dark:text-gray-300 mx-2" />
+
+      <span className="text-center">
         {t("accessCounter")}:{" "}
         {views ? (
           <strong>{views}</strong>
