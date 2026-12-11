@@ -515,5 +515,13 @@
   },
   "maidenheadGrid": "Locator grid",
   "disableAnimations": "Turn off animations",
-  "enableAnimations": "Turn on animations"
+  "enableAnimations": "Turn on animations",
+  "posterWheel": {
+    "previous": "Previous poster",
+    "next": "Next poster",
+    "close": "Close"
+  },
+  "menu": "MENU",
+  "donateNow": "DONATE NOW",
+  "donateHelpCosts": "HELP US COVER OUR COSTS"
 }

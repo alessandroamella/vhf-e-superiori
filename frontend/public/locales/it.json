@@ -519,5 +519,13 @@
   },
   "maidenheadGrid": "Griglia locatori",
   "disableAnimations": "Disattiva animazioni",
-  "enableAnimations": "Attiva animazioni"
+  "enableAnimations": "Attiva animazioni",
+  "posterWheel": {
+    "previous": "Locandina precedente",
+    "next": "Locandina successiva",
+    "close": "Chiudi"
+  },
+  "menu": "MENU",
+  "donateNow": "DONA ORA",
+  "donateHelpCosts": "AIUTACI A SOSTENERE LE NOSTRE SPESE"
 }

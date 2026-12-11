@@ -1,6 +1,16 @@
 import ReactGA from "react-ga4";
 import { useTranslation } from "react-i18next";
 import Flag from "react-world-flags";
+import useFlagWobble from "./shared/useFlagWobble";
+
+const LANGUAGES = [
+  ["IT", "Italiano", "it"],
+  ["ES", "Español", "es"],
+  ["FR", "Français", "fr"],
+  ["DE", "Deutsch", "de"],
+  ["MT", "Malti", "mt"],
+  ["GB", "English", "en"],
+];
 
 const Flags = () => {
   const { i18n } = useTranslation(); // Usa il contesto i18n per accedere alla funzione di cambio lingua
@@ -15,29 +25,32 @@ const Flags = () => {
     });
   };
 
+  const wobbleIndex = useFlagWobble("flags-wobble", LANGUAGES.length);
+
   return (
-    <div className="flex gap-2">
-      {[
-        ["IT", "Italiano", "it"],
-        ["ES", "Español", "es"],
-        ["FR", "Français", "fr"],
-        ["DE", "Deutsch", "de"],
-        ["MT", "Malti", "mt"],
-        ["GB", "English", "en"],
-      ].map(([countryCode, countryName, languageCode]) => (
-        <div
-          key={countryCode}
-          className="cursor-pointer hover:scale-110 transition-transform"
-          onClick={() => handleLanguageChange(languageCode)}
-        >
-          <Flag
-            code={countryCode}
-            className="w-[32px] h-[32px] drop-shadow"
-            alt={countryName}
+    <div className="flex flex-col gap-1">
+      <span className="text-sm font-extrabold uppercase tracking-wide text-gray-800 dark:text-white">
+        LANGUAGE / LINGUA
+      </span>
+      <div className="flex gap-3">
+        {LANGUAGES.map(([countryCode, countryName, languageCode], i) => (
+          <button
+            type="button"
+            key={countryCode}
+            className="cursor-pointer transition-transform hover:scale-110"
+            onClick={() => handleLanguageChange(languageCode)}
             title={countryName}
-          />
-        </div>
-      ))}
+          >
+            <span className={`block ${wobbleIndex === i ? "flag-wobble" : ""}`}>
+              <Flag
+                code={countryCode}
+                className="h-[44px] w-[44px] rounded object-cover drop-shadow"
+                alt={countryName}
+              />
+            </span>
+          </button>
+        ))}
+      </div>
     </div>
   );
 };

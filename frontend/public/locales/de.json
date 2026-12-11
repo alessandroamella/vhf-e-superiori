@@ -516,5 +516,13 @@
   },
   "maidenheadGrid": "Locator grid",
   "disableAnimations": "Animationen ausschalten",
-  "enableAnimations": "Animationen einschalten"
+  "enableAnimations": "Animationen einschalten",
+  "posterWheel": {
+    "previous": "Vorheriges Plakat",
+    "next": "Nächstes Plakat",
+    "close": "Schließen"
+  },
+  "menu": "MENÜ",
+  "donateNow": "JETZT SPENDEN",
+  "donateHelpCosts": "HILF UNS, UNSERE KOSTEN ZU DECKEN"
 }

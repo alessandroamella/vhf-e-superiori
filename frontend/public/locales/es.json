@@ -516,5 +516,13 @@
   },
   "maidenheadGrid": "Locator grid",
   "disableAnimations": "Desactivar animaciones",
-  "enableAnimations": "Activar animaciones"
+  "enableAnimations": "Activar animaciones",
+  "posterWheel": {
+    "previous": "Cartel anterior",
+    "next": "Cartel siguiente",
+    "close": "Cerrar"
+  },
+  "menu": "MENÚ",
+  "donateNow": "DONA AHORA",
+  "donateHelpCosts": "AYÚDANOS A CUBRIR NUESTROS GASTOS"
 }

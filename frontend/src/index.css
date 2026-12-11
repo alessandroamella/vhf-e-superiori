@@ -61,9 +61,41 @@ a {
 /* Position and sizing of burger button */
 .bm-burger-button {
   position: fixed;
-  width: 36px;
-  height: 30px;
-  @apply top-10 md:top-16 right-4 md:right-9;
+  width: auto;
+  height: auto;
+  min-height: 44px;
+  @apply top-8 md:top-14 right-2 md:right-6;
+}
+
+/* Burger icon + "MENU" label (one clickable target) */
+.bm-menu-icon {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  @apply text-[#373a47] dark:text-white;
+}
+.bm-menu-icon-bars {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  width: 30px;
+  height: 24px;
+}
+.bm-menu-icon-bars span {
+  display: block;
+  height: 4px;
+  border-radius: 2px;
+  background: currentColor;
+}
+.bm-menu-icon-label {
+  font-weight: 800;
+  font-size: 1.125rem;
+  letter-spacing: 0.05em;
+  line-height: 1;
+}
+.bm-burger-button:hover .bm-menu-icon {
+  @apply text-[#a90000] dark:text-gray-100;
 }
 
 /* Color/shape of burger icon bars */
@@ -276,4 +308,85 @@ html.no-anim .anim-loop * {
   .anim-loop * {
     animation: none !important;
   }
+}
+
+/* Donate button: soft glow pulse + crossfading label */
+@keyframes donate-glow {
+  0%,
+  100% {
+    transform: scale(1);
+    box-shadow: 0 0 0 0 rgba(250, 204, 21, 0.55);
+  }
+  50% {
+    transform: scale(1.04);
+    box-shadow: 0 0 16px 6px rgba(250, 204, 21, 0.55);
+  }
+}
+.donate-glow {
+  animation: donate-glow 3s ease-in-out infinite;
+}
+@keyframes donate-fade-a {
+  0%,
+  42% {
+    opacity: 1;
+  }
+  50%,
+  92% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes donate-fade-b {
+  0%,
+  42% {
+    opacity: 0;
+  }
+  50%,
+  92% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+.donate-label-a {
+  animation: donate-fade-a 12s ease-in-out infinite;
+}
+.donate-label-b {
+  animation: donate-fade-b 12s ease-in-out infinite;
+}
+/* with animations off, show only the first label (b stays hidden) */
+html.no-anim .donate-label-b,
+html.no-anim .donate-label-b * {
+  opacity: 0 !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .donate-label-b {
+    opacity: 0 !important;
+  }
+}
+
+/* Language flag wobble (one flag at a time) */
+@keyframes flag-wobble {
+  0%,
+  100% {
+    transform: rotate(0) scale(1);
+  }
+  20% {
+    transform: rotate(-14deg) scale(1.15);
+  }
+  40% {
+    transform: rotate(12deg) scale(1.15);
+  }
+  60% {
+    transform: rotate(-8deg) scale(1.1);
+  }
+  80% {
+    transform: rotate(4deg) scale(1.05);
+  }
+}
+.flag-wobble {
+  animation: flag-wobble 1.4s ease-in-out 1;
 }
