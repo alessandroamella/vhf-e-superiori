@@ -524,5 +524,13 @@
   },
   "menu": "MENÚ",
   "donateNow": "DONA AHORA",
-  "donateHelpCosts": "AYÚDANOS A CUBRIR NUESTROS GASTOS"
+  "donateHelpCosts": "AYÚDANOS A CUBRIR NUESTROS GASTOS",
+  "vetrina": {
+    "pageTitle": "Escaparate - VHF e Superiori",
+    "banner": "Galería de fotos y vídeos",
+    "exit": "Salir",
+    "fullscreen": "Pantalla completa",
+    "footerLink": "Modo escaparate"
+  },
+  "firstRadioFlashMob": "Primer Radio Flash Mob"
 }

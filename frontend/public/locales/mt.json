@@ -523,5 +523,13 @@
   },
   "menu": "MENU",
   "donateNow": "DONATE NOW",
-  "donateHelpCosts": "HELP US COVER OUR COSTS"
+  "donateHelpCosts": "HELP US COVER OUR COSTS",
+  "vetrina": {
+    "pageTitle": "Showcase - VHF e Superiori",
+    "banner": "Photo & video gallery",
+    "exit": "Exit",
+    "fullscreen": "Full screen",
+    "footerLink": "Showcase mode"
+  },
+  "firstRadioFlashMob": "First Radio Flash Mob"
 }

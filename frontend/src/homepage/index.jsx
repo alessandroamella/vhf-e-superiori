@@ -12,7 +12,7 @@ import { Accordion, Alert, Card, Spinner, Table } from "flowbite-react";
 import { useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { Helmet } from "react-helmet";
 import { Trans, useTranslation } from "react-i18next";
-import { FaWhatsapp } from "react-icons/fa";
+import { FaHandPointLeft, FaHandPointRight, FaWhatsapp } from "react-icons/fa";
 import { LazyLoadImage } from "react-lazy-load-image-component";
 import Zoom from "react-medium-image-zoom";
 import ReactPlaceholder from "react-placeholder";
@@ -25,6 +25,7 @@ import {
 import { EventsContext, JoinOpenContext } from "../App";
 import Flags from "../Flags";
 import { getErrorStr } from "../shared";
+import { useScheduledAnimation } from "../shared/animations";
 import { formatInTimeZone } from "../shared/formatInTimeZone";
 import useUserStore from "../stores/userStore";
 import JoinRequestModal from "./JoinRequestModal";
@@ -34,6 +35,12 @@ const Homepage = () => {
   const user = useUserStore((store) => store.user);
   const { events: _events } = useContext(EventsContext);
   const { t } = useTranslation();
+  const posterZoom = useScheduledAnimation("firstPosterZoom", {
+    every: 10000,
+    duration: 1500,
+    priority: 4,
+    big: true,
+  });
 
   const events = useMemo(() => {
     if (!Array.isArray(_events)) return null;
@@ -315,13 +322,13 @@ const Homepage = () => {
                     <figure>
                       <Zoom>
                         <LazyLoadImage
-                          className="max-w-[10rem] mx-auto object-contain w-full"
+                          className={`max-w-[10rem] mx-auto object-contain w-full transition-transform duration-700 ease-in-out ${posterZoom ? "scale-[1.06]" : "scale-100"}`}
                           src="/locandine/1-min.png"
                           alt="Esempio"
                         />
                       </Zoom>
-                      <figcaption className="text-center">
-                        {t("firstPoster")}
+                      <figcaption className="mt-2 text-center text-xl md:text-2xl font-extrabold uppercase tracking-tight text-blue-700 dark:text-yellow-300">
+                        {t("firstRadioFlashMob")}
                       </figcaption>
                     </figure>
                   </div>
@@ -427,26 +434,31 @@ const Homepage = () => {
 
                 <div className="my-12" />
 
-                <div className="md:-mt-12 flex flex-col items-center justify-center">
-                  <h2 className="font-bold mb-4 text-center text-2xl tracking-tight">
+                <div className="md:-mt-12 mx-auto max-w-2xl flex flex-col items-center justify-center rounded-2xl border-4 border-blue-600 bg-blue-50 dark:border-yellow-300 dark:bg-gray-800 px-2 py-6 md:px-6">
+                  <h2 className="font-bold mb-4 text-center text-xl md:text-2xl tracking-tight text-gray-900 dark:text-white">
                     {t("ifNextStation")}
                   </h2>
-                  <Button
-                    className="text-lg mb-4"
-                    color="blue"
-                    onClick={() =>
-                      user
-                        ? setJoinOpen(true)
-                        : navigate({
-                            pathname: "/login",
-                            search: createSearchParams({
-                              to: "/#eventi",
-                            }).toString(),
-                          })
-                    }
-                  >
-                    {t("clickHere")}
-                  </Button>
+                  <div className="flex items-center justify-center gap-1 md:gap-4">
+                    <FaHandPointRight className="cta-arrow-right anim-loop shrink-0 text-2xl md:text-5xl text-blue-700 dark:text-yellow-300" />
+                    <Button
+                      className="text-xl md:text-2xl font-extrabold uppercase shadow-lg"
+                      color="blue"
+                      size="xl"
+                      onClick={() =>
+                        user
+                          ? setJoinOpen(true)
+                          : navigate({
+                              pathname: "/login",
+                              search: createSearchParams({
+                                to: "/#eventi",
+                              }).toString(),
+                            })
+                      }
+                    >
+                      {t("clickHere")}
+                    </Button>
+                    <FaHandPointLeft className="cta-arrow-left anim-loop shrink-0 text-2xl md:text-5xl text-blue-700 dark:text-yellow-300" />
+                  </div>
                 </div>
 
                 <Accordion

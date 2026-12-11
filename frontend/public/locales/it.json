@@ -527,5 +527,13 @@
   },
   "menu": "MENU",
   "donateNow": "DONA ORA",
-  "donateHelpCosts": "AIUTACI A SOSTENERE LE NOSTRE SPESE"
+  "donateHelpCosts": "AIUTACI A SOSTENERE LE NOSTRE SPESE",
+  "vetrina": {
+    "pageTitle": "Vetrina - VHF e Superiori",
+    "banner": "Galleria foto video",
+    "exit": "Esci",
+    "fullscreen": "Schermo intero",
+    "footerLink": "Modalità vetrina"
+  },
+  "firstRadioFlashMob": "Primo Radio Flash Mob"
 }

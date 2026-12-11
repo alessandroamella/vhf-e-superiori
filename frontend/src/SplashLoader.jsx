@@ -3,8 +3,9 @@ import { useTranslation } from "react-i18next";
 import Splash from "./Splash";
 
 const SPLASH_KEY = "splashShown";
-const MIN_DISPLAY_MS = 400;
-const SLIDE_MS = 300;
+// ~2s total: logo held ~1.5s, then slides out (once per session)
+const MIN_DISPLAY_MS = 1500;
+const SLIDE_MS = 500;
 
 const readSplashShown = () => {
   try {

@@ -6,6 +6,7 @@ import { LazyLoadImage } from "react-lazy-load-image-component";
 import { Link, useLocation } from "react-router";
 import Flags from "./Flags";
 import LogoBtns from "./homepage/LogoBtns";
+import { useScheduledAnimation } from "./shared/animations";
 import DonateBtn from "./shared/DonateBtn";
 import useUserStore from "./stores/userStore";
 
@@ -24,7 +25,7 @@ const LinkButton = ({ to, children, keepCurrent }) => {
       as={Link}
       to={{ pathname: to, search: searchParams.toString() }}
       color={isActive ? "purple" : "info"}
-      className="uppercase w-full h-fit"
+      className="uppercase w-full h-fit header-btn-shift anim-loop"
     >
       {children}
     </Button>
@@ -43,6 +44,13 @@ const Header = () => {
   const stopImpersonation = useUserStore((store) => store.stopImpersonation);
   const location = useLocation();
   const isHome = location.pathname === "/";
+  // homepage only: logo spins on its Y axis every ~20s
+  const logoFlip = useScheduledAnimation("logoFlip", {
+    every: 20000,
+    duration: 1100,
+    priority: 6,
+    paused: !isHome,
+  });
 
   const { t } = useTranslation();
 
@@ -74,9 +82,11 @@ const Header = () => {
       <header className="bg-lightGray-normal dark:bg-gray-800 dark:text-white py-4 px-2 md:pl-8 md:pr-24">
         <div className="flex flex-col lg:flex-row md:items-center gap-4">
           <div className="w-full min-w-0 flex items-center gap-4">
-            <Link to="/">
+            <Link to="/" className="[perspective:600px]">
               <LazyLoadImage
-                className="w-20 md:w-36 cursor-pointer hover:scale-105 transition-transform"
+                className={`w-20 md:w-36 cursor-pointer hover:scale-105 transition-transform ${
+                  logoFlip ? "logo-flip" : ""
+                }`}
                 src="/logo-min.png"
                 alt="Logo"
               />

@@ -325,28 +325,31 @@ html.no-anim .anim-loop * {
 .donate-glow {
   animation: donate-glow 3s ease-in-out infinite;
 }
+/* sequential fade (no overlap): A out, then B in; B out, then A in */
 @keyframes donate-fade-a {
   0%,
   42% {
     opacity: 1;
   }
-  50%,
-  92% {
+  45%,
+  95% {
     opacity: 0;
   }
+  98%,
   100% {
     opacity: 1;
   }
 }
 @keyframes donate-fade-b {
   0%,
-  42% {
+  45% {
     opacity: 0;
   }
-  50%,
+  48%,
   92% {
     opacity: 1;
   }
+  95%,
   100% {
     opacity: 0;
   }
@@ -389,4 +392,103 @@ html.no-anim .donate-label-b * {
 }
 .flag-wobble {
   animation: flag-wobble 1.4s ease-in-out 1;
+}
+
+/* Header logo: Y-axis flip (scheduled, homepage only) */
+@keyframes logo-flip {
+  from {
+    transform: rotateY(0deg);
+  }
+  to {
+    transform: rotateY(360deg);
+  }
+}
+.logo-flip {
+  animation: logo-flip 1s ease-in-out;
+}
+html.no-anim .logo-flip {
+  animation: none;
+}
+
+/* Activator CTA: arrows nudge towards the button */
+@keyframes cta-nudge-right {
+  0%,
+  60%,
+  100% {
+    transform: translateX(0);
+  }
+  70%,
+  90% {
+    transform: translateX(10px);
+  }
+  80% {
+    transform: translateX(2px);
+  }
+}
+@keyframes cta-nudge-left {
+  0%,
+  60%,
+  100% {
+    transform: translateX(0);
+  }
+  70%,
+  90% {
+    transform: translateX(-10px);
+  }
+  80% {
+    transform: translateX(-2px);
+  }
+}
+.cta-arrow-right {
+  animation: cta-nudge-right 2s ease-in-out infinite;
+}
+.cta-arrow-left {
+  animation: cta-nudge-left 2s ease-in-out infinite;
+}
+
+/* Header main buttons (photo/video, beacon, login, rankings):
+   bold text with a periodic white -> yellow shift, staggered.
+   Elements also carry .anim-loop (stopped by the animations toggle). */
+@keyframes btn-text-shift {
+  0%,
+  70%,
+  100% {
+    color: #fff;
+  }
+  80%,
+  90% {
+    color: #fffe69;
+  }
+}
+.header-btn-shift {
+  font-weight: 700;
+  animation: btn-text-shift 8s ease-in-out infinite;
+}
+.header-btn-shift * {
+  font-weight: inherit;
+  color: inherit;
+}
+.header-btn-shift:nth-child(2) {
+  animation-delay: -6s;
+}
+.header-btn-shift:nth-child(3) {
+  animation-delay: -4s;
+}
+.header-btn-shift:nth-child(4) {
+  animation-delay: -2s;
+}
+
+/* Vetrina (kiosk) slide fade-in */
+@keyframes vetrina-fade {
+  from {
+    opacity: 0;
+    transform: scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+.vetrina-fade {
+  animation: vetrina-fade 0.8s ease-out;
 }

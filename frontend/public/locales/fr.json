@@ -524,5 +524,13 @@
   },
   "menu": "MENU",
   "donateNow": "FAIRE UN DON",
-  "donateHelpCosts": "AIDEZ-NOUS À COUVRIR NOS FRAIS"
+  "donateHelpCosts": "AIDEZ-NOUS À COUVRIR NOS FRAIS",
+  "vetrina": {
+    "pageTitle": "Vitrine - VHF e Superiori",
+    "banner": "Galerie photos et vidéos",
+    "exit": "Quitter",
+    "fullscreen": "Plein écran",
+    "footerLink": "Mode vitrine"
+  },
+  "firstRadioFlashMob": "Premier Radio Flash Mob"
 }

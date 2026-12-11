@@ -524,5 +524,13 @@
   },
   "menu": "MENÜ",
   "donateNow": "JETZT SPENDEN",
-  "donateHelpCosts": "HILF UNS, UNSERE KOSTEN ZU DECKEN"
+  "donateHelpCosts": "HILF UNS, UNSERE KOSTEN ZU DECKEN",
+  "vetrina": {
+    "pageTitle": "Schaufenster - VHF e Superiori",
+    "banner": "Foto- & Videogalerie",
+    "exit": "Beenden",
+    "fullscreen": "Vollbild",
+    "footerLink": "Schaufenster-Modus"
+  },
+  "firstRadioFlashMob": "Erster Radio Flash Mob"
 }
