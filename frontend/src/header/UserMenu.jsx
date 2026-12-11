@@ -1,4 +1,5 @@
 import axios from "axios";
+import { useState } from "react";
 import ReactGA from "react-ga4";
 import { useTranslation } from "react-i18next";
 import {
@@ -22,6 +23,8 @@ const UserMenu = () => {
   const location = useLocation();
   const user = useUserStore((s) => s.user);
   const logoutStore = useUserStore((s) => s.logout);
+  // QRZ picture URL that failed to load, to fall back to the icon
+  const [brokenPp, setBrokenPp] = useState(null);
 
   if (user === false) {
     // still checking the login: hold the space, no spinner
@@ -60,7 +63,16 @@ const UserMenu = () => {
       triggerClassName={TRIGGER}
       trigger={
         <>
-          <FaUserCircle className="h-7 w-7 text-cyan-700 dark:text-cyan-400" />
+          {user.pp && user.pp !== brokenPp ? (
+            <img
+              src={user.pp}
+              alt=""
+              className="h-7 w-7 rounded-full object-cover"
+              onError={() => setBrokenPp(user.pp)}
+            />
+          ) : (
+            <FaUserCircle className="h-7 w-7 text-cyan-700 dark:text-cyan-400" />
+          )}
           <span className="hidden lg:inline">{user.callsign}</span>
           <FaChevronDown
             className="hidden h-2.5 w-2.5 opacity-60 lg:block"
