@@ -14,9 +14,8 @@ import { Helmet } from "react-helmet";
 import { Trans, useTranslation } from "react-i18next";
 import { FaWhatsapp } from "react-icons/fa";
 import { LazyLoadImage } from "react-lazy-load-image-component";
-import Zoom, { Controlled as ControlledZoom } from "react-medium-image-zoom";
+import Zoom from "react-medium-image-zoom";
 import ReactPlaceholder from "react-placeholder";
-import { Carousel } from "react-round-carousel";
 import {
   createSearchParams,
   Link,
@@ -24,12 +23,12 @@ import {
   useSearchParams,
 } from "react-router";
 import { EventsContext, JoinOpenContext } from "../App";
-import JoinRequestModal from "./JoinRequestModal";
-import "react-round-carousel/src/index.css";
 import Flags from "../Flags";
 import { getErrorStr } from "../shared";
 import { formatInTimeZone } from "../shared/formatInTimeZone";
 import useUserStore from "../stores/userStore";
+import JoinRequestModal from "./JoinRequestModal";
+import PosterWheel from "./PosterWheel";
 
 const Homepage = () => {
   const user = useUserStore((store) => store.user);
@@ -45,19 +44,6 @@ const Homepage = () => {
   const [alert, setAlert] = useState(null);
 
   const [searchParams, setSearchParams] = useSearchParams();
-
-  // const [isZoomed, setIsZoomed] = useState(false);
-  const [zoomedImg, setZoomedImg] = useState(null);
-
-  // biome-ignore lint/correctness/useExhaustiveDependencies: we want to run this only once
-  const handleZoomChange = useCallback((shouldZoom, zoomImg) => {
-    console.log({ shouldZoom, zoomedImg });
-    if (!shouldZoom) {
-      setZoomedImg(null);
-    } else {
-      setZoomedImg(zoomImg);
-    }
-  }, []);
 
   const getNumbersFromString = useCallback(
     (str) => str.match(/\d+/g)?.map(Number) || [],
@@ -118,31 +104,17 @@ const Homepage = () => {
     }
   }, [events]);
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: we want to run this only once
   const posters = useMemo(() => {
     if (!Array.isArray(events)) return null;
-    const _inverted = [...events];
-    _inverted.sort((a, b) => new Date(b.date) - new Date(a.date));
-    console.log("filtering _inverted", _inverted);
-    return _inverted
+    return [...events]
+      .sort((a, b) => new Date(b.date) - new Date(a.date))
       .filter((e) => e.logoUrl && !e.logoUrl.endsWith("logo-min.png"))
       .map((e) => ({
-        alt: `Locandina ${e.i}`,
+        id: e._id,
         image: e.logoUrl,
-        content: (
-          <ControlledZoom
-            isZoomed={zoomedImg?.includes(e.logoUrl)}
-            onZoomChange={(s) => handleZoomChange(s, e.logoUrl)}
-          >
-            <LazyLoadImage
-              src={e.logoUrl}
-              alt={`Locandina di ${e.name}`}
-              className="object-contain w-full h-full"
-            />
-          </ControlledZoom>
-        ),
+        alt: `Locandina di ${e.name}`,
       }));
-  }, [events, zoomedImg]);
+  }, [events]);
 
   const [eventJoining, setEventJoining] = useState(null);
   const { joinOpen, setJoinOpen } = useContext(JoinOpenContext);
@@ -442,39 +414,10 @@ const Homepage = () => {
               <div className="md:px-4">
                 <div
                   id="eventi"
-                  onClick={(e) => {
-                    if (e.target.dataset.rmizContent) {
-                      const img =
-                        e.target?.parentNode?.parentNode?.parentNode?.querySelector(
-                          "img",
-                        )?.src;
-                      console.log("setto zoomed img", img);
-                      if (img) setZoomedImg(img);
-                    }
-                  }}
-                  onMouseEnter={(e) => {
-                    if (
-                      [...e.target.classList].includes(
-                        "carousel__control--prev",
-                      )
-                    ) {
-                      document
-                        .querySelector(".carousel__control--prev")
-                        ?.click();
-                    } else if (
-                      [...e.target.classList].includes(
-                        "carousel__control--next",
-                      )
-                    ) {
-                      document
-                        .querySelector(".carousel__control--next")
-                        ?.click();
-                    }
-                  }}
-                  className="min-h-[20rem] mt-12 md:mt-24 overflow-x-hidden overflow-y-clip -mx-4 md:mx-4 md:max-w-[80vw] select-none"
+                  className="min-h-[20rem] mt-12 md:mt-24 -mx-4 md:mx-0 select-none"
                 >
                   {posters ? (
-                    <Carousel items={posters} showControls={false} />
+                    <PosterWheel posters={posters} />
                   ) : (
                     <div className="flex justify-center items-center h-full">
                       <div className="animate-spin rounded-full h-32 w-32 border-t-2 border-b-2 border-gray-900 dark:border-white"></div>
