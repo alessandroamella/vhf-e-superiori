@@ -8,6 +8,7 @@ allowBuilds:
   "@ffmpeg-installer/linux-x64": true
   "@parcel/watcher": true
   "@scarf/scarf": true
+  "@swc/core": true
   "aws-sdk": true
   "bcrypt": true
   "canvas": true
