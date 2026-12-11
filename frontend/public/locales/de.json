@@ -514,5 +514,7 @@
       "DUPLICATE": "doppeltes QSO (gleiches Rufzeichen und Band innerhalb von 2 Minuten)"
     }
   },
-  "maidenheadGrid": "Locator grid"
+  "maidenheadGrid": "Locator grid",
+  "disableAnimations": "Animationen ausschalten",
+  "enableAnimations": "Animationen einschalten"
 }

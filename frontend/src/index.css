@@ -263,3 +263,17 @@ div.input-large div input {
 [data-testid="table-element"] div.absolute {
   @apply hidden;
 }
+
+/* Decorative looping animations: mark them with .anim-loop.
+   Stopped by the "Disattiva animazioni" toggle (html.no-anim)
+   and by the OS reduced-motion setting. */
+html.no-anim .anim-loop,
+html.no-anim .anim-loop * {
+  animation: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .anim-loop,
+  .anim-loop * {
+    animation: none !important;
+  }
+}

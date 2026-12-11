@@ -24,6 +24,7 @@ import { useShallow } from "zustand/react/shallow";
 import { JoinOpenContext, SidebarOpenContext } from "../App";
 import MobileLanguageSelector from "../MobileLanguageSelector";
 import { getErrorStr } from "../shared";
+import { useAnimationStore } from "../shared/animations";
 import useDarkModeStore from "../stores/darkModeStore";
 import useUserStore from "../stores/userStore";
 
@@ -127,6 +128,8 @@ const MenuContent = ({ isSideBar }) => {
   // Use Zustand store for dark mode - separate selectors to avoid re-render issues
   const isDarkMode = useDarkModeStore((state) => state.isDarkMode);
   const toggleDarkMode = useDarkModeStore((state) => state.toggleDarkMode);
+  const animationsEnabled = useAnimationStore((s) => s.enabled);
+  const toggleAnimations = useAnimationStore((s) => s.toggle);
 
   const location = useLocation();
 
@@ -176,6 +179,15 @@ const MenuContent = ({ isSideBar }) => {
         title={isDarkMode ? t("enableLightMode") : t("enableDarkMode")}
       >
         {isDarkMode ? <HiSun className="w-4" /> : <HiMoon className="w-4" />}
+      </Button>
+
+      <Button
+        onClick={toggleAnimations}
+        color="light"
+        size="sm"
+        className="mb-4 dark:bg-gray-700 dark:hover:bg-gray-600 w-full"
+      >
+        {animationsEnabled ? t("disableAnimations") : t("enableAnimations")}
       </Button>
 
       {user?.isAdmin && (

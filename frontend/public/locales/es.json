@@ -514,5 +514,7 @@
       "DUPLICATE": "QSO duplicado (mismo indicativo y banda en 2 minutos)"
     }
   },
-  "maidenheadGrid": "Locator grid"
+  "maidenheadGrid": "Locator grid",
+  "disableAnimations": "Desactivar animaciones",
+  "enableAnimations": "Activar animaciones"
 }

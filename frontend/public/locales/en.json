@@ -517,5 +517,7 @@
       "DUPLICATE": "duplicate QSO (same callsign and band within 2 minutes)"
     }
   },
-  "maidenheadGrid": "Locator grid"
+  "maidenheadGrid": "Locator grid",
+  "disableAnimations": "Turn off animations",
+  "enableAnimations": "Turn on animations"
 }
