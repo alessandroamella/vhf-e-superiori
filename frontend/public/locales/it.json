@@ -273,7 +273,9 @@
       "callsign": "Nominativo",
       "distance": "Distanza (km)",
       "band": "Banda",
-      "date": "Data"
+      "date": "Data",
+      "unassignedFrequency": "Non assegnata",
+      "frequencyTabs": "Frequenza"
     }
   },
   "beacons": {

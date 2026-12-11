@@ -23,6 +23,11 @@ import {
 import { Link } from "react-router";
 import { EventsContext } from "../App";
 import { getErrorStr } from "../shared";
+import {
+  bandFromFrequency,
+  frequencyLabel,
+  QUICK_FREQUENCIES,
+} from "../shared/bands";
 import { formatInTimeZone } from "../shared/formatInTimeZone";
 import useUserStore from "../stores/userStore";
 import ViewJoinRequest from "./ViewJoinRequest";
@@ -57,6 +62,7 @@ const CreateEditEventModal = ({
 
   const [name, setName] = useState("");
   const [band, setBand] = useState("");
+  const [frequencyMhz, setFrequencyMhz] = useState("");
   const [date, setDate] = useState(
     `${new Date().toISOString().slice(0, -14)}T10:00`,
   );
@@ -95,6 +101,7 @@ const CreateEditEventModal = ({
   const populateForm = useCallback((e) => {
     setName(e.name);
     setBand(e.band);
+    setFrequencyMhz(e.frequencyMhz ?? "");
     setDate(formatInTimeZone(e.date, "Europe/Rome", "yyyy-MM-dd'T'HH:mm"));
     setJoinStart(
       formatInTimeZone(e.joinStart, "Europe/Rome", "yyyy-MM-dd'T'HH:mm"),
@@ -134,6 +141,7 @@ const CreateEditEventModal = ({
   const resetForm = useCallback(() => {
     setName("");
     setBand("");
+    setFrequencyMhz("");
     setDate(`${new Date().toISOString().slice(0, -14)}T10:00`);
     setJoinStart(`${new Date("2023/01/01").toISOString().slice(0, -14)}T00:00`);
     setJoinDeadline(`${new Date().toISOString().slice(0, -14)}T10:00`);
@@ -181,6 +189,7 @@ const CreateEditEventModal = ({
       const obj = {
         name,
         band,
+        frequencyMhz: frequencyMhz === "" ? undefined : Number(frequencyMhz),
         date,
         joinStart,
         joinDeadline,
@@ -873,18 +882,63 @@ const CreateEditEventModal = ({
             </div>
             <div>
               <div className="mb-2 block">
-                <Label htmlFor="event-band" value="Banda" />
+                <Label htmlFor="event-frequency" value="Frequenza (MHz)" />
               </div>
-              <TextInput
-                id="event-band"
-                type="text"
-                placeholder="VHF"
-                required={true}
-                value={band}
-                onChange={(e) => setBand(e.target.value)}
-                disabled={disabled}
-              />
+              <div className="flex flex-wrap items-center gap-2">
+                <TextInput
+                  id="event-frequency"
+                  type="number"
+                  inputMode="decimal"
+                  step="any"
+                  min="0.001"
+                  placeholder="144"
+                  required={!eventEditing || !band}
+                  value={frequencyMhz}
+                  onChange={(e) => setFrequencyMhz(e.target.value)}
+                  disabled={disabled}
+                  className="w-36"
+                />
+                {QUICK_FREQUENCIES.map((f) => (
+                  <button
+                    key={f}
+                    type="button"
+                    disabled={disabled}
+                    onClick={() => setFrequencyMhz(String(f))}
+                    className={`px-3 py-1 rounded-full border text-sm ${
+                      Number(frequencyMhz) === f
+                        ? "bg-blue-600 text-white border-blue-600"
+                        : "border-gray-300 text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700"
+                    }`}
+                  >
+                    {frequencyLabel(f)}
+                  </button>
+                ))}
+              </div>
+              {Number(frequencyMhz) > 0 && (
+                <p className="mt-1 text-sm text-gray-600 dark:text-gray-400">
+                  Banda: <strong>{frequencyLabel(Number(frequencyMhz))}</strong>{" "}
+                  ({bandFromFrequency(Number(frequencyMhz))})
+                </p>
+              )}
             </div>
+            {!(Number(frequencyMhz) > 0) && eventEditing && (
+              <div>
+                <div className="mb-2 block">
+                  <Label
+                    htmlFor="event-band"
+                    value="Banda (evento vecchio senza frequenza)"
+                  />
+                </div>
+                <TextInput
+                  id="event-band"
+                  type="text"
+                  placeholder="VHF"
+                  value={band}
+                  onChange={(e) => setBand(e.target.value)}
+                  disabled={disabled}
+                />
+              </div>
+            )}
             <div className="grid grid-cols-1 md:gap-4 md:grid-cols-3">
               <div>
                 <div className="mb-2 block">

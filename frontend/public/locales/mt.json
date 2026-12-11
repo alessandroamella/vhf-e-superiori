@@ -238,7 +238,9 @@
       "callsign": "Sinjal",
       "distance": "Distanza (km)",
       "band": "Banda",
-      "date": "Data"
+      "date": "Data",
+      "unassignedFrequency": "Unassigned",
+      "frequencyTabs": "Frequency"
     }
   },
   "beacons": {

@@ -239,7 +239,9 @@
       "callsign": "Rufzeichen",
       "distance": "Entfernung (km)",
       "band": "Band",
-      "date": "Datum"
+      "date": "Datum",
+      "unassignedFrequency": "Nicht zugewiesen",
+      "frequencyTabs": "Frequenz"
     }
   },
   "beacons": {

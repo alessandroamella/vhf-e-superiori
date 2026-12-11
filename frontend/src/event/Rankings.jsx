@@ -36,10 +36,14 @@ import {
   WhatsappShareButton,
 } from "react-share";
 import { getErrorStr } from "../shared";
+import { frequencyLabel } from "../shared/bands";
 import { formatInTimeZone } from "../shared/formatInTimeZone";
 import useUserStore from "../stores/userStore";
 import AdminQsoEditModal from "./AdminQsoEditModal";
 import ShareMapBtn from "./ShareMapBtn";
+
+// tab key of a yearly ODX bucket (null frequency = "unassigned")
+const odxKey = (b) => (b.frequencyMhz ? String(b.label) : "none");
 
 const EventList = () => {
   const [events, setEvents] = useState(null);
@@ -148,6 +152,9 @@ const Rankings = () => {
   const [stationRankings, setStationRankings] = useState(null);
   const [userRankings, setUserRankings] = useState(null);
   const [odx, setOdx] = useState([]);
+  // yearly only: ODX split by event frequency
+  const [odxBuckets, setOdxBuckets] = useState([]);
+  const [odxBucketKey, setOdxBucketKey] = useState(null);
   const [loading, setLoading] = useState(true);
   const [alert, setAlert] = useState(null);
   const [editQsoId, setEditQsoId] = useState(null);
@@ -177,6 +184,18 @@ const Rankings = () => {
         setStationRankings(rankings.stationRankings);
         setUserRankings(rankings.userRankings);
         setOdx(Array.isArray(rankings.odx) ? rankings.odx : []);
+        const buckets = Array.isArray(rankings.odxByFrequency)
+          ? rankings.odxByFrequency.filter((b) => b.entries?.length > 0)
+          : [];
+        setOdxBuckets(buckets);
+        setOdxBucketKey((prev) => {
+          if (buckets.some((b) => odxKey(b) === prev)) return prev;
+          const biggest = buckets.reduce(
+            (best, b) => (!best || b.qsoCount > best.qsoCount ? b : best),
+            null,
+          );
+          return biggest ? odxKey(biggest) : null;
+        });
       } catch (err) {
         setAlert({
           color: "failure",
@@ -190,6 +209,10 @@ const Rankings = () => {
   }, [id, yearParam, reloadKey]);
 
   const navigate = useNavigate();
+
+  const selectedOdxBucket = odxBuckets.find((b) => odxKey(b) === odxBucketKey);
+  const odxShown =
+    !event && odxBuckets.length > 0 ? selectedOdxBucket?.entries || [] : odx;
 
   const year = yearParam ? parseInt(yearParam, 10) : new Date().getFullYear();
 
@@ -468,11 +491,41 @@ const Rankings = () => {
                   </Tabs.Item>
                 ))}
                 {/* </Tabs.Group> */}
-                {odx.length > 0 && (
+                {(odxShown.length > 0 || odxBuckets.length > 0) && (
                   <div className="mt-8">
                     <h2 className="text-2xl md:text-3xl font-bold text-center mb-4">
                       {t("rankings.odx.title")}
                     </h2>
+                    {!event && odxBuckets.length > 0 && (
+                      <div
+                        className="flex flex-wrap justify-center gap-2 mb-4"
+                        role="tablist"
+                        aria-label={t("rankings.odx.frequencyTabs")}
+                      >
+                        {odxBuckets.map((b) => {
+                          const key = odxKey(b);
+                          const active = key === odxBucketKey;
+                          return (
+                            <button
+                              key={key}
+                              type="button"
+                              role="tab"
+                              aria-selected={active}
+                              onClick={() => setOdxBucketKey(key)}
+                              className={`px-4 py-2 rounded-full border font-semibold transition-colors ${
+                                active
+                                  ? "bg-blue-600 text-white border-blue-600"
+                                  : "border-gray-300 text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700"
+                              }`}
+                            >
+                              {b.frequencyMhz
+                                ? frequencyLabel(b.frequencyMhz)
+                                : t("rankings.odx.unassignedFrequency")}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    )}
                     <div className="overflow-x-auto">
                       <Table striped>
                         <Table.Head>
@@ -501,7 +554,7 @@ const Rankings = () => {
                           )}
                         </Table.Head>
                         <Table.Body>
-                          {odx.map((r, idx) => (
+                          {odxShown.map((r, idx) => (
                             <Table.Row
                               key={r.qsoId}
                               onClick={() => navigate(`/qso/${r.qsoId}`)}
