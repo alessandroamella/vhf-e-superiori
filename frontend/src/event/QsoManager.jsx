@@ -41,6 +41,7 @@ import {
 import AutoSizer from "react-virtualized-auto-sizer";
 import { FixedSizeList as List } from "react-window";
 import { getErrorStr } from "../shared";
+import { bandLabel } from "../shared/bands";
 import DonateBtn from "../shared/DonateBtn";
 import { formatInTimeZone } from "../shared/formatInTimeZone";
 import MaidenheadToggle from "../shared/MaidenheadToggle";
@@ -106,6 +107,17 @@ const QsoManager = () => {
 
   const { id } = useParams();
   const [event, setEvent] = useState(false);
+  // dual-band events: the operator picks the band of each QSO (kept between QSOs)
+  const [qsoFrequency, setQsoFrequency] = useState(null);
+  const eventFrequencies = Array.isArray(event?.frequenciesMhz)
+    ? event.frequenciesMhz
+    : [];
+  const needsBandChoice = eventFrequencies.length > 1;
+  const selectedFrequency = needsBandChoice
+    ? eventFrequencies.includes(qsoFrequency)
+      ? qsoFrequency
+      : null
+    : (eventFrequencies[0] ?? null);
   const [qsos, setQsos] = useState(false);
 
   // Map data: one polyline per QSO, but one marker per unique station
@@ -473,6 +485,14 @@ const QsoManager = () => {
   const createQso = async (e) => {
     e?.preventDefault();
 
+    if (needsBandChoice && !selectedFrequency) {
+      setAlert({
+        color: "failure",
+        msg: "Seleziona la banda del QSO",
+      });
+      return;
+    }
+
     if (callsign === user?.callsign) {
       setAlert({
         color: "failure",
@@ -492,7 +512,10 @@ const QsoManager = () => {
         callsign,
         fromStationCallsignOverride: callsignOverride,
         event: id,
-        band: event.band,
+        // with a known frequency store the real band ("6m"), not the
+        // event's class ("VHF/UHF"), so dual-band ODX can tell them apart
+        band: selectedFrequency ? bandLabel(selectedFrequency) : event.band,
+        ...(selectedFrequency ? { frequency: selectedFrequency } : {}),
         mode: "SSB/CW",
         qsoDate: new Date().toISOString(),
         locator,
@@ -1767,11 +1790,41 @@ const QsoManager = () => {
                                   )}
                                 </div>
 
+                                {needsBandChoice && (
+                                  <div className="flex flex-col items-center gap-1">
+                                    <span className="font-semibold text-sm dark:text-white">
+                                      Banda del QSO*
+                                    </span>
+                                    <div className="flex gap-2">
+                                      {eventFrequencies.map((f) => (
+                                        <button
+                                          key={f}
+                                          type="button"
+                                          disabled={disabled}
+                                          aria-pressed={selectedFrequency === f}
+                                          onClick={() => setQsoFrequency(f)}
+                                          className={`px-4 py-2 rounded-lg border-2 font-bold text-lg ${
+                                            selectedFrequency === f
+                                              ? "bg-blue-600 border-blue-600 text-white"
+                                              : "border-gray-300 text-gray-800 dark:text-gray-100 hover:bg-gray-100 dark:hover:bg-gray-700"
+                                          }`}
+                                        >
+                                          {bandLabel(f)}
+                                        </button>
+                                      ))}
+                                    </div>
+                                  </div>
+                                )}
+
                                 {/* Submit button */}
                                 <div className="relative">
                                   <Button
                                     type="submit"
-                                    disabled={disabled || callsign.length === 0}
+                                    disabled={
+                                      disabled ||
+                                      callsign.length === 0 ||
+                                      (needsBandChoice && !selectedFrequency)
+                                    }
                                     size="lg"
                                     color={highlighted ? "success" : "info"}
                                     className="transition-colors duration-500 min-w-[11rem]"
