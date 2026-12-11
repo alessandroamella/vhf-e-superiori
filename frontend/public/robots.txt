@@ -13,4 +13,4 @@ Disallow: /blog/edit/
 Disallow: /beacon/editor
 Disallow: /social/new
 
-Sitemap: https://vhfesuperiori.eu/sitemap.xml
+Sitemap: https://www.vhfesuperiori.eu/sitemap.xml

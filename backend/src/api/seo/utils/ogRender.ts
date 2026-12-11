@@ -106,6 +106,32 @@ function titleSize(title: string, width: number): number {
   return narrow ? 44 : 56;
 }
 
+function siteHost(): string | null {
+  try {
+    return new URL(envs.FRONTEND_URL).host.toLowerCase();
+  } catch {
+    return null;
+  }
+}
+
+/** Points our own www/bare-domain URLs at FRONTEND_URL's host (the other one only redirects). */
+function toSiteHost(raw: string): string {
+  const site = siteHost();
+  if (!site) return raw;
+  try {
+    const u = new URL(raw);
+    const host = u.host.toLowerCase();
+    const bare = site.startsWith("www.") ? site.slice(4) : site;
+    if (host === bare || host === `www.${bare}`) {
+      u.host = site;
+      return u.href;
+    }
+    return raw;
+  } catch {
+    return raw;
+  }
+}
+
 export function isAllowedImageUrl(raw: string): boolean {
   let u: URL;
   try {
@@ -116,10 +142,11 @@ export function isAllowedImageUrl(raw: string): boolean {
   if (u.protocol !== "https:" && u.protocol !== "http:") return false;
   if (u.username || u.password) return false;
   const hosts = new Set<string>();
-  try {
-    hosts.add(new URL(envs.FRONTEND_URL).host.toLowerCase());
-  } catch {
-    // ignore
+  const site = siteHost();
+  if (site) {
+    // Accept both the www and the bare domain: old records may use either.
+    hosts.add(site);
+    hosts.add(site.startsWith("www.") ? site.slice(4) : `www.${site}`);
   }
   const bucket = envs.AWS_BUCKET_NAME;
   hosts.add(`${bucket}.s3.${envs.AWS_REGION}.amazonaws.com`.toLowerCase());
@@ -130,7 +157,7 @@ export function isAllowedImageUrl(raw: string): boolean {
 async function fetchImage(url: string): Promise<Buffer | null> {
   try {
     if (!isAllowedImageUrl(url)) return null;
-    const res = await fetch(url, {
+    const res = await fetch(toSiteHost(url), {
       signal: AbortSignal.timeout(4000),
       redirect: "error",
     });
