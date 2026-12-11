@@ -1,44 +1,92 @@
 import { Button } from "flowbite-react";
 import PropTypes from "prop-types";
 import { useTranslation } from "react-i18next";
-import { FaTimes, FaUserSecret } from "react-icons/fa";
+import {
+  FaBroadcastTower,
+  FaCamera,
+  FaTimes,
+  FaTrophy,
+  FaUserSecret,
+} from "react-icons/fa";
 import { Link, useLocation } from "react-router";
-import Flags from "./Flags";
+import LanguageMenu from "./header/LanguageMenu";
+import UserMenu from "./header/UserMenu";
 import LogoBtns from "./homepage/LogoBtns";
 import { useScheduledAnimation } from "./shared/animations";
 import DonateBtn from "./shared/DonateBtn";
+import useRankingsLink from "./shared/useRankingsLink";
 import useUserStore from "./stores/userStore";
 
-const NavLink = ({ to, children, keepCurrent }) => {
+// xl+: plain text links next to the site name; below xl: segments of the bar under the tiles
+const NavLink = ({ to, match, icon: Icon, children, variant }) => {
   const location = useLocation();
-  const isActive = to && location.pathname?.startsWith(to);
+  const isActive = location.pathname?.startsWith(match || to);
 
-  // if keepCurrent is true, add to search params "to=${current location}"
-  const searchParams = new URLSearchParams(); // don't use current search params
-  if (keepCurrent) {
-    searchParams.set("to", location.pathname);
+  if (variant === "inline") {
+    return (
+      <Link
+        to={to}
+        aria-current={isActive ? "page" : undefined}
+        className={`flex h-11 items-center gap-2 whitespace-nowrap border-b-[3px] px-1 text-lg font-bold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-600 ${
+          isActive
+            ? "border-cyan-600 text-cyan-800 dark:text-cyan-300"
+            : "border-transparent text-gray-700 hover:border-gray-300 hover:text-cyan-800 dark:text-gray-200 dark:hover:text-cyan-300"
+        }`}
+      >
+        <Icon className="h-4 w-4 shrink-0 opacity-80" aria-hidden="true" />
+        {children}
+      </Link>
+    );
   }
 
   return (
     <Link
-      to={{ pathname: to, search: searchParams.toString() }}
+      to={to}
       aria-current={isActive ? "page" : undefined}
-      className={`header-btn-shift anim-loop flex h-12 items-center justify-center px-3 text-center text-sm uppercase leading-tight tracking-wide text-white transition-colors focus-visible:z-10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-white ${
+      className={`header-btn-shift anim-loop flex h-12 items-center justify-center gap-2 px-2 text-center text-sm font-bold uppercase leading-tight tracking-wide text-white transition-colors focus-visible:z-10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-white ${
         isActive
           ? "bg-cyan-900 shadow-[inset_0_-4px_0_#fffe69]"
           : "bg-cyan-600 hover:bg-cyan-700 dark:bg-cyan-700 dark:hover:bg-cyan-800"
       }`}
     >
-      {children}
+      <Icon className="hidden h-4 w-4 shrink-0 sm:block" aria-hidden="true" />
+      <span>{children}</span>
     </Link>
   );
 };
 
 NavLink.propTypes = {
   to: PropTypes.string.isRequired,
+  match: PropTypes.string,
+  icon: PropTypes.elementType.isRequired,
   children: PropTypes.node.isRequired,
-  keepCurrent: PropTypes.bool,
+  variant: PropTypes.oneOf(["inline", "bar"]),
 };
+
+const NavItems = ({ variant }) => {
+  const { t } = useTranslation();
+  const rankingsLink = useRankingsLink();
+  return (
+    <>
+      <NavLink to="/social" icon={FaCamera} variant={variant}>
+        {t("photoVideo")}
+      </NavLink>
+      <NavLink to="/beacon" icon={FaBroadcastTower} variant={variant}>
+        {t("beacon")}
+      </NavLink>
+      <NavLink
+        to={rankingsLink}
+        match="/rankings"
+        icon={FaTrophy}
+        variant={variant}
+      >
+        {t("scoreboards")}
+      </NavLink>
+    </>
+  );
+};
+
+NavItems.propTypes = { variant: PropTypes.oneOf(["inline", "bar"]) };
 
 const Header = () => {
   const user = useUserStore((store) => store.user);
@@ -81,11 +129,11 @@ const Header = () => {
           </Button>
         </div>
       )}
-      <header className="bg-lightGray-normal px-3 pt-4 pb-4 dark:bg-gray-800 dark:text-white md:px-8">
-        <div className="flex gap-3 md:gap-6">
+      <header className="bg-lightGray-normal px-3 pt-4 pb-4 dark:bg-gray-800 dark:text-white md:px-6 md:pt-5">
+        <div className="flex gap-3 md:gap-5">
           <Link to="/" className="shrink-0 self-start [perspective:600px]">
             <img
-              className={`w-12 md:w-28 xl:w-32 cursor-pointer transition-transform hover:scale-105 ${
+              className={`w-11 md:w-[7.25rem] cursor-pointer transition-transform hover:scale-105 ${
                 logoFlip ? "logo-flip" : ""
               }`}
               src="/logo-min.png"
@@ -95,65 +143,51 @@ const Header = () => {
             />
           </Link>
           <div className="flex min-w-0 flex-1 flex-col gap-3 md:gap-4">
-            {/* row 1: site name + languages; right padding leaves room for the fixed MENU button */}
-            <div className="flex min-h-12 items-center justify-between gap-6 pr-[7.25rem] md:min-h-0 md:items-end md:pr-40">
-              <Link to="/" className="min-w-0">
+            {/* row 1: name, nav (xl+), language, account; right padding = room for the fixed MENU button */}
+            <div className="flex h-11 items-center gap-2 pr-[6.25rem] md:gap-4 md:pr-[6.75rem]">
+              <Link to="/" className="min-w-0 shrink">
                 <h1
-                  className={`text-base font-extrabold tracking-tight text-red-500 dark:text-white md:text-3xl xl:text-4xl ${
+                  className={`truncate text-base font-extrabold tracking-tight text-red-500 dark:text-white md:text-2xl lg:text-3xl 2xl:text-4xl ${
                     isHome
                       ? "underline decoration-2 underline-offset-4 md:decoration-[3px] md:underline-offset-[6px]"
                       : "hover:underline"
                   }`}
                 >
-                  www.vhfesuperiori.eu
+                  {/* phones: drop the "www." so the name fits next to the account icon */}
+                  <span className="hidden sm:inline">www.</span>
+                  vhfesuperiori.eu
                 </h1>
               </Link>
-              <div className="hidden lg:block">
-                <Flags />
+              <nav
+                className="ml-auto hidden items-center gap-6 xl:flex"
+                aria-label={t("mainNav")}
+              >
+                <NavItems variant="inline" />
+              </nav>
+              <div className="ml-auto flex shrink-0 items-center gap-1 xl:ml-2">
+                <div className="hidden md:block">
+                  <LanguageMenu />
+                </div>
+                <UserMenu />
               </div>
             </div>
-            {/* row 2: featured actions + donate */}
-            <div className="hidden md:flex gap-2">
-              <div className="min-w-0 flex-1">
-                <LogoBtns />
-              </div>
-              <div className="flex w-48 shrink-0 xl:w-52">
-                <DonateBtn source="header" />
-              </div>
+            {/* row 2 (md+): featured tiles + donate, all the same height */}
+            <div className="hidden grid-cols-4 gap-2 md:grid">
+              <LogoBtns />
+              <DonateBtn source="header" />
             </div>
           </div>
         </div>
-        <div className="mt-3 flex flex-col gap-2 md:hidden">
+        <div className="mt-3 grid grid-cols-2 gap-2 md:hidden">
           <LogoBtns />
-          <div className="flex h-12">
-            <DonateBtn source="header" />
-          </div>
+          <DonateBtn source="header" />
         </div>
-        {/* tablet: no room next to the name, languages get their own row */}
-        <div className="mt-4 hidden justify-center md:flex lg:hidden">
-          <Flags />
-        </div>
-        {/* row 3: main navigation as one segmented bar */}
-        <nav className="mt-3 grid grid-cols-2 gap-px overflow-hidden rounded-xl bg-cyan-900 font-bold shadow-sm md:mt-4 lg:grid-cols-4">
-          <NavLink to="/social">{t("photoVideo")}</NavLink>
-          <NavLink to="/beacon">{t("beacon")}</NavLink>
-          {user === false ? (
-            // still checking the login: keep the segment, fill it when we know
-            <div
-              className="h-12 bg-cyan-600 dark:bg-cyan-700"
-              aria-hidden="true"
-            />
-          ) : user ? (
-            <NavLink to="/profile">
-              {t("profileOf")}&nbsp;
-              <span className="normal-case">{user.callsign}</span>
-            </NavLink>
-          ) : (
-            <NavLink to="/login" keepCurrent>
-              {t("enterWithCallsign")}
-            </NavLink>
-          )}
-          <NavLink to="/rankings">{t("scoreboards")}</NavLink>
+        {/* below xl the nav sits in its own segmented bar */}
+        <nav
+          className="mt-3 grid grid-cols-3 gap-px overflow-hidden rounded-xl bg-cyan-900 shadow-sm md:mt-4 xl:hidden"
+          aria-label={t("mainNav")}
+        >
+          <NavItems variant="bar" />
         </nav>
       </header>
     </>

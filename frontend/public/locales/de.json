@@ -537,5 +537,13 @@
     "antennas": "Antennen I4GBZ",
     "map": "Karte erstellen",
     "rankings": "Rangliste"
-  }
+  },
+  "myProfile": "Mein Profil",
+  "language": "Sprache",
+  "mainNav": "Hauptnavigation",
+  "darkModeLabel": "Dunkles Design",
+  "animationsLabel": "Animationen",
+  "preferences": "Einstellungen",
+  "donateWithPaypal": "Mit PayPal spenden",
+  "headerLogin": "Anmelden"
 }

@@ -27,7 +27,7 @@ async function main() {
   const uri = process.env.MONGODB_URI;
   if (!uri) throw new Error("MONGODB_URI non impostata");
 
-  await mongoose.connect(uri, { timeoutMS: 10000 });
+  await mongoose.connect(uri, { serverSelectionTimeoutMS: 10000 });
   console.log("Connesso a MongoDB");
 
   const fallbackUser = await User.findOne({

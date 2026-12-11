@@ -7,7 +7,7 @@ export const options = {
     info: {
       title: "Radio event manager",
       version: "1.0.0",
-      description: "Radio event manager by Bitrey IU4QSG",
+      description: "Radio event manager by Alessandro Amella IU4QSG",
     },
     servers: [
       {

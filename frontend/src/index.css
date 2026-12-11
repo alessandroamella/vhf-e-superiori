@@ -64,6 +64,9 @@ a {
   width: auto;
   height: auto;
   min-height: 44px;
+  /* centre the icon+label on the header's first row */
+  display: flex;
+  align-items: center;
   @apply top-4 md:top-5 right-2 md:right-6;
 }
 
@@ -79,18 +82,18 @@ a {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  width: 30px;
-  height: 24px;
+  width: 22px;
+  height: 16px;
 }
 .bm-menu-icon-bars span {
   display: block;
-  height: 4px;
+  height: 3px;
   border-radius: 2px;
   background: currentColor;
 }
 .bm-menu-icon-label {
   font-weight: 800;
-  font-size: 1.125rem;
+  font-size: 0.95rem;
   letter-spacing: 0.05em;
   line-height: 1;
 }
@@ -135,7 +138,7 @@ a {
 /* General sidebar styles */
 .bm-menu {
   background: #373a47;
-  padding: 2.5em 1.5em 0;
+  padding: 2.5em 1.1em 0;
   font-size: 1.15em;
 }
 
@@ -455,4 +458,15 @@ html.no-anim .logo-flip {
 }
 .vetrina-fade {
   animation: vetrina-fade 0.8s ease-out;
+}
+
+/* header dropdown panels */
+@keyframes popover-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+.popover-in {
+  animation: popover-in 0.12s ease-out;
 }

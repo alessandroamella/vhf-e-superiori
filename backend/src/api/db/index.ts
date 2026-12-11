@@ -26,8 +26,13 @@ mongoose.connection.on("disconnected", () => {
 
 (async () => {
   try {
-    logger.debug(`Connecting to MongoDB at ${envs.MONGODB_URI}`);
-    await mongoose.connect(envs.MONGODB_URI, { timeoutMS: 10000 });
+    // never log the credentials in the URI
+    logger.debug(
+      `Connecting to MongoDB at ${envs.MONGODB_URI.replace(/\/\/[^@/]*@/, "//***@")}`,
+    );
+    await mongoose.connect(envs.MONGODB_URI, {
+      serverSelectionTimeoutMS: 10000,
+    });
   } catch (err) {
     logger.error("Error while connecting to MongoDB");
     logger.error(err);

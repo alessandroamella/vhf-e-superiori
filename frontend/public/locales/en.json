@@ -56,7 +56,7 @@
   "acceptedActivator": "You have been accepted as an activating station",
   "participateHunter": "Participate as a hunter",
   "for": "for",
-  "photoVideo": "Photos / video",
+  "photoVideo": "Photos / videos",
   "beacon": "Beacon",
   "profileOf": "Profile of",
   "enterWithCallsign": "Enter with your callsign",
@@ -540,5 +540,13 @@
     "antennas": "I4GBZ antennas",
     "map": "Make your map",
     "rankings": "Rankings"
-  }
+  },
+  "myProfile": "My profile",
+  "language": "Language",
+  "mainNav": "Main navigation",
+  "darkModeLabel": "Dark theme",
+  "animationsLabel": "Animations",
+  "preferences": "Preferences",
+  "donateWithPaypal": "Donate with PayPal",
+  "headerLogin": "Log in"
 }

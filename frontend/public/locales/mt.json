@@ -536,5 +536,13 @@
     "antennas": "Antenni I4GBZ",
     "map": "Oħloq mappa",
     "rankings": "Klassifika"
-  }
+  },
+  "myProfile": "Il-profil tiegħi",
+  "language": "Lingwa",
+  "mainNav": "Navigazzjoni ewlenija",
+  "darkModeLabel": "Tema skur",
+  "animationsLabel": "Animazzjonijiet",
+  "preferences": "Preferenzi",
+  "donateWithPaypal": "Agħti b'PayPal",
+  "headerLogin": "Idħol"
 }

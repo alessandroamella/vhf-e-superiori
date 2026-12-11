@@ -15,7 +15,7 @@ const Footer = () => {
       <span className="text-center">
         {t("websiteBy")}{" "}
         <a
-          href="https://www.bitrey.dev"
+          href="https://www.amella.it/"
           target="_blank"
           rel="noopener noreferrer"
           onClick={() => {
@@ -23,7 +23,7 @@ const Footer = () => {
             ReactGA.event({
               category: "Outbound Link",
               action: "Click",
-              label: "Bitrey Website",
+              label: "Alessandro Amella Website",
             });
           }}
           className="underline decoration-dotted text-center hover:text-black hover:dark:text-white transition-colors"

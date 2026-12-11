@@ -3,9 +3,9 @@
   "private": true,
   "version": "1.0.0",
   "scripts": {
-    "dev": "pnpm run --parallel dev",
+    "dev": "./scripts/with-db.sh pnpm run --parallel dev",
     "dev:frontend": "pnpm --filter @vhf-e-superiori/frontend dev",
-    "dev:backend": "pnpm --filter @vhf-e-superiori/backend dev",
+    "dev:backend": "./scripts/with-db.sh pnpm --filter @vhf-e-superiori/backend dev",
     "dev:frontend-server": "pnpm --filter @vhf-e-superiori/frontend-server dev",
     "build": "pnpm run --filter=* build",
     "build:frontend": "pnpm --filter @vhf-e-superiori/frontend build",

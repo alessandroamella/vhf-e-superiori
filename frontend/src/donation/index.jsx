@@ -151,7 +151,7 @@ const Donation = () => {
                         {t("donatePaypalDesc")}
                       </p>
                       {settings.suggestedAmounts?.length > 0 && (
-                        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+                        <div className="flex flex-wrap justify-center gap-3">
                           {settings.suggestedAmounts.map((amount) => (
                             <Button
                               key={amount}
@@ -161,7 +161,7 @@ const Donation = () => {
                               rel="noopener noreferrer"
                               color="warning"
                               size="lg"
-                              className="font-bold"
+                              className="min-w-24 font-bold"
                               onClick={() => trackPaypal(amount)}
                             >
                               {formatAmount(amount)}
@@ -169,15 +169,31 @@ const Donation = () => {
                           ))}
                         </div>
                       )}
+                      {/* "other amount" only makes sense next to suggested ones */}
                       <Button
                         as="a"
                         href={paypalBase}
                         target="_blank"
                         rel="noopener noreferrer"
-                        color="light"
+                        color={
+                          settings.suggestedAmounts?.length
+                            ? "light"
+                            : "warning"
+                        }
+                        size={settings.suggestedAmounts?.length ? "md" : "lg"}
+                        className={
+                          settings.suggestedAmounts?.length ? "" : "font-bold"
+                        }
                         onClick={() => trackPaypal(null)}
                       >
-                        {t("donateOtherAmount")}
+                        {settings.suggestedAmounts?.length ? (
+                          t("donateOtherAmount")
+                        ) : (
+                          <span className="flex items-center gap-2">
+                            <FaPaypal />
+                            {t("donateWithPaypal")}
+                          </span>
+                        )}
                       </Button>
                     </Card>
                   )}

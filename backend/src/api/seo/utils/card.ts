@@ -1,4 +1,4 @@
-import { createHash } from "crypto";
+import { createHash } from "node:crypto";
 import { BuiltPage, CardData, PageMeta } from "../types";
 import { baseUrl } from "./text";
 

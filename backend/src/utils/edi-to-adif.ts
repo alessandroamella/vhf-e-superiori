@@ -134,7 +134,7 @@ const ediModeToAdifMode = (ediModeCode: string): string => {
  * @returns The ADIF date string (YYYYMMDD).
  */
 const formatEdiDateToAdifDate = (ediDate: string): string => {
-  if (!ediDate || ediDate.length !== 6) return "";
+  if (ediDate?.length !== 6) return "";
   const yearPart = parseInt(ediDate.substring(0, 2), 10);
   const century = yearPart >= 70 ? "19" : "20";
   return century + ediDate;

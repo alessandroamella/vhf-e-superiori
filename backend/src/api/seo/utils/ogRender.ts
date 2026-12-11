@@ -1,4 +1,4 @@
-import path from "path";
+import path from "node:path";
 import sharp, { OverlayOptions } from "sharp";
 import { envs } from "../../../shared/envs";
 import { logger } from "../../../shared/logger";

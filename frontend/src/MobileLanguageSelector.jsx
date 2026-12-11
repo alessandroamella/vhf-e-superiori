@@ -36,13 +36,13 @@ const MobileLanguageSelector = ({ className }) => {
           LANGUAGE / LINGUA
         </span>
       </div>
-      <div className="flex flex-wrap gap-2">
+      <div className="grid grid-cols-2 gap-2">
         {languages.map((language, i) => (
           <button
             type="button"
             key={language.code}
             onClick={() => handleLanguageChange(language.code)}
-            className={`flex items-center gap-1 px-2 py-1.5 rounded-md transition-colors ${
+            className={`flex w-full min-w-0 items-center gap-1.5 px-2 py-2 rounded-md transition-colors ${
               i18n.language === language.code
                 ? "bg-blue-500 text-white"
                 : "bg-gray-700 text-gray-200 hover:bg-gray-600"
@@ -52,11 +52,11 @@ const MobileLanguageSelector = ({ className }) => {
             <span className={`block ${wobbleIndex === i ? "flag-wobble" : ""}`}>
               <Flag
                 code={language.countryCode}
-                className="w-9 h-9 rounded object-cover drop-shadow"
+                className="h-5 w-7 shrink-0 rounded-[2px] object-cover drop-shadow"
                 alt={language.name}
               />
             </span>
-            <span className="text-sm">{language.name}</span>
+            <span className="truncate text-sm">{language.name}</span>
           </button>
         ))}
       </div>

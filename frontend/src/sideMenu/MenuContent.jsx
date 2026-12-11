@@ -6,8 +6,10 @@ import ReactGA from "react-ga4";
 import { useTranslation } from "react-i18next";
 import {
   FaArchive,
+  FaBroadcastTower,
   FaCalendar,
   FaCalendarWeek,
+  FaCamera,
   FaListOl,
   FaSignInAlt,
   FaSignOutAlt,
@@ -17,7 +19,7 @@ import {
   FaUsers,
   FaWhatsapp,
 } from "react-icons/fa";
-import { HiMoon, HiSun } from "react-icons/hi";
+import { HiMoon, HiSparkles, HiSun } from "react-icons/hi";
 import { LazyLoadImage } from "react-lazy-load-image-component";
 import { createSearchParams, Link, useLocation } from "react-router";
 import { useShallow } from "zustand/react/shallow";
@@ -114,6 +116,44 @@ SectionTitle.propTypes = {
   className: PropTypes.string,
 };
 
+// compact on/off switch for the preferences at the bottom of the menu
+const PrefSwitch = ({ checked, onChange, icon, children, light }) => (
+  <button
+    type="button"
+    role="switch"
+    aria-checked={checked}
+    onClick={onChange}
+    className={`flex w-full items-center gap-3 rounded-md py-1.5 text-left text-base ${
+      light ? "text-gray-800 dark:text-gray-100" : "text-gray-100"
+    } focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-400`}
+  >
+    <span className="opacity-80" aria-hidden="true">
+      {icon}
+    </span>
+    <span className="flex-1">{children}</span>
+    <span
+      className={`relative h-5 w-9 shrink-0 rounded-full transition-colors ${
+        checked ? "bg-cyan-500" : "bg-gray-500"
+      }`}
+      aria-hidden="true"
+    >
+      <span
+        className={`absolute top-0.5 h-4 w-4 rounded-full bg-white shadow transition-[left] ${
+          checked ? "left-[1.125rem]" : "left-0.5"
+        }`}
+      />
+    </span>
+  </button>
+);
+
+PrefSwitch.propTypes = {
+  checked: PropTypes.bool.isRequired,
+  onChange: PropTypes.func.isRequired,
+  icon: PropTypes.node,
+  children: PropTypes.node.isRequired,
+  light: PropTypes.bool,
+};
+
 const MenuContent = ({ isSideBar }) => {
   const { user, logoutStore } = useUserStore(
     useShallow((store) => ({
@@ -169,26 +209,6 @@ const MenuContent = ({ isSideBar }) => {
       </Link>
 
       <MobileLanguageSelector className="mb-4" />
-
-      {/* Dark mode toggle button */}
-      <Button
-        onClick={toggleDarkMode}
-        color="light"
-        size="sm"
-        className="mb-4 dark:bg-gray-700 dark:hover:bg-gray-600 w-full"
-        title={isDarkMode ? t("enableLightMode") : t("enableDarkMode")}
-      >
-        {isDarkMode ? <HiSun className="w-4" /> : <HiMoon className="w-4" />}
-      </Button>
-
-      <Button
-        onClick={toggleAnimations}
-        color="light"
-        size="sm"
-        className="mb-4 dark:bg-gray-700 dark:hover:bg-gray-600 w-full"
-      >
-        {animationsEnabled ? t("disableAnimations") : t("enableAnimations")}
-      </Button>
 
       {user?.isAdmin && (
         <Button
@@ -303,13 +323,38 @@ const MenuContent = ({ isSideBar }) => {
         {t("myArea")}
       </SectionTitle>
 
-      <SectionLink to="/social" className="text-xl font-semibold">
-        {t("photoVideo")}
+      <SectionLink to="/social">
+        <FaCamera /> <span>{t("photoVideo")}</span>
+      </SectionLink>
+      <SectionLink to="/beacon">
+        <FaBroadcastTower /> <span>{t("beacon")}</span>
       </SectionLink>
 
-      <Button className="text-xl mb-4" color="purple" as={Link} to="/beacon">
-        {t("beacon")}
-      </Button>
+      <SectionTitle
+        className={`mt-4 ${
+          isSideBar ? "text-gray-700 mb-1 dark:text-white" : ""
+        }`}
+      >
+        {t("preferences")}
+      </SectionTitle>
+      <div className="mb-4 flex flex-col gap-1">
+        <PrefSwitch
+          checked={!!isDarkMode}
+          onChange={toggleDarkMode}
+          light={isSideBar}
+          icon={isDarkMode ? <HiMoon /> : <HiSun />}
+        >
+          {t("darkModeLabel")}
+        </PrefSwitch>
+        <PrefSwitch
+          checked={!!animationsEnabled}
+          onChange={toggleAnimations}
+          light={isSideBar}
+          icon={<HiSparkles />}
+        >
+          {t("animationsLabel")}
+        </PrefSwitch>
+      </div>
     </>
   );
 };

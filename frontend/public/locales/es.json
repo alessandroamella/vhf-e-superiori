@@ -53,7 +53,7 @@
   "acceptedActivator": "Has sido aceptado como estación activadora",
   "participateHunter": "Participar como cazador",
   "for": "para",
-  "photoVideo": "Fotos / vídeo",
+  "photoVideo": "Fotos / vídeos",
   "beacon": "Baliza",
   "profileOf": "Perfil de",
   "enterWithCallsign": "Ingresa con tu indicativo",
@@ -537,5 +537,13 @@
     "antennas": "Antenas I4GBZ",
     "map": "Crear mapa",
     "rankings": "Clasificación"
-  }
+  },
+  "myProfile": "Mi perfil",
+  "language": "Idioma",
+  "mainNav": "Navegación principal",
+  "darkModeLabel": "Tema oscuro",
+  "animationsLabel": "Animaciones",
+  "preferences": "Preferencias",
+  "donateWithPaypal": "Donar con PayPal",
+  "headerLogin": "Acceder"
 }

@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import Flag from "react-world-flags";
 import useFlagWobble from "./shared/useFlagWobble";
 
-const LANGUAGES = [
+export const LANGUAGES = [
   ["IT", "Italiano", "it"],
   ["ES", "Español", "es"],
   ["FR", "Français", "fr"],
