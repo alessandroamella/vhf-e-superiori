@@ -1,4 +1,4 @@
-import { Button, Spinner } from "flowbite-react";
+import { Button } from "flowbite-react";
 import PropTypes from "prop-types";
 import { useTranslation } from "react-i18next";
 import { FaTimes, FaUserSecret } from "react-icons/fa";
@@ -138,9 +138,11 @@ const Header = () => {
           <NavLink to="/social">{t("photoVideo")}</NavLink>
           <NavLink to="/beacon">{t("beacon")}</NavLink>
           {user === false ? (
-            <div className="flex h-12 items-center justify-center bg-cyan-600 dark:bg-cyan-700">
-              <Spinner size="sm" />
-            </div>
+            // still checking the login: keep the segment, fill it when we know
+            <div
+              className="h-12 bg-cyan-600 dark:bg-cyan-700"
+              aria-hidden="true"
+            />
           ) : user ? (
             <NavLink to="/profile">
               {t("profileOf")}&nbsp;
