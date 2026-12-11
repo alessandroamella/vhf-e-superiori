@@ -2,7 +2,6 @@ import { Button } from "@material-tailwind/react";
 import axios from "axios";
 import {
   addDays,
-  addHours,
   differenceInDays,
   isAfter,
   isBefore,
@@ -13,7 +12,7 @@ import { Accordion, Alert, Card, Spinner, Table } from "flowbite-react";
 import { useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { Helmet } from "react-helmet";
 import { Trans, useTranslation } from "react-i18next";
-import { FaExternalLinkAlt, FaWhatsapp } from "react-icons/fa";
+import { FaWhatsapp } from "react-icons/fa";
 import { LazyLoadImage } from "react-lazy-load-image-component";
 import Zoom, { Controlled as ControlledZoom } from "react-medium-image-zoom";
 import ReactPlaceholder from "react-placeholder";
@@ -196,28 +195,6 @@ const Homepage = () => {
     return null;
   }, [events, user]);
 
-  const _rankingsEvent = useCallback(async () => {
-    if (!Array.isArray(events)) return null;
-    const now = new Date();
-    // show for 2 hours after event has started and 20 days before
-    console.log("events to filter (_rankingsEvent)", events);
-    const _events = [...events].filter((e) => {
-      const eventDate = new Date(e.date);
-      return (
-        // show rankings 2 hours after event has started
-        // and up to 20 days later
-        isAfter(now, addHours(eventDate, 2)) &&
-        isBefore(now, addDays(eventDate, 20))
-      );
-    });
-    _events.sort(
-      (a, b) =>
-        differenceInDays(now, new Date(b.date)) -
-        differenceInDays(now, new Date(a.date)),
-    );
-    return _events[_events.length - 1] ?? null;
-  }, [events]);
-
   const _eqslEvent = useCallback(async () => {
     if (!Array.isArray(events)) return null;
     const now = new Date();
@@ -241,13 +218,11 @@ const Homepage = () => {
     _eqslEvent().then(setEqslEventToShow);
   }, [_eqslEvent]);
 
-  const [rankingsEventToShow, setRankingsEventToShow] = useState(null);
   const [stationEventToShow, setStationEventToShow] = useState(null);
   useEffect(() => {
-    // returns [rankingsEventToShow, stationEventToShow]
+    // returns stationEventToShow
     _stationEvent().then(setStationEventToShow);
-    _rankingsEvent().then(setRankingsEventToShow);
-  }, [_stationEvent, _rankingsEvent]);
+  }, [_stationEvent]);
 
   const [admins, setAdmins] = useState(null);
   useEffect(() => {
@@ -463,25 +438,6 @@ const Homepage = () => {
                     </Accordion.Content>
                   </Accordion.Panel>
                 </Accordion>
-
-                {rankingsEventToShow && (
-                  <div className="mt-4">
-                    <Card className="text-center">
-                      <h2 className="text-2xl font-bold">
-                        🏆 {t("scoreboard")} {rankingsEventToShow.name}
-                      </h2>
-                      <Link
-                        to={`/rankings/${rankingsEventToShow._id}`}
-                        className="underline decoration-dotted hover:text-black transition-colors"
-                      >
-                        <Button className="text-md mt-4">
-                          <FaExternalLinkAlt className="inline mr-1 mb-1" />{" "}
-                          {t("visualizeScoreboard")}
-                        </Button>
-                      </Link>
-                    </Card>
-                  </div>
-                )}
               </div>
               <div className="md:px-4">
                 <div

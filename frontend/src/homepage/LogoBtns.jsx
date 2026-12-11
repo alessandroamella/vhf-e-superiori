@@ -1,8 +1,16 @@
+import {
+  addDays,
+  addHours,
+  differenceInDays,
+  isAfter,
+  isBefore,
+} from "date-fns";
 import { Button } from "flowbite-react";
-import { useEffect } from "react";
+import { useContext, useEffect, useMemo } from "react";
 import ReactGA from "react-ga4";
 import { useTranslation } from "react-i18next";
 import { Link, useSearchParams } from "react-router";
+import { EventsContext } from "../App";
 import useUserStore from "../stores/userStore";
 
 const AirscoutBtn = () => {
@@ -50,9 +58,31 @@ const AirscoutBtn = () => {
 
 const LogoBtns = () => {
   const { t } = useTranslation();
+  const { events } = useContext(EventsContext) ?? {};
+
+  // show rankings from 2 hours after event start up to 20 days later
+  const rankingsEvent = useMemo(() => {
+    if (!Array.isArray(events)) return null;
+    const now = new Date();
+    const _events = events
+      .filter((e) => isBefore(e.date, new Date("2040-01-01")))
+      .filter((e) => {
+        const eventDate = new Date(e.date);
+        return (
+          isAfter(now, addHours(eventDate, 2)) &&
+          isBefore(now, addDays(eventDate, 20))
+        );
+      });
+    _events.sort(
+      (a, b) =>
+        differenceInDays(now, new Date(b.date)) -
+        differenceInDays(now, new Date(a.date)),
+    );
+    return _events[_events.length - 1] ?? null;
+  }, [events]);
 
   return (
-    <div className="flex gap-2 md:gap-4 md:justify-start">
+    <div className="flex flex-wrap gap-2 md:gap-4 md:justify-start">
       <AirscoutBtn />
 
       <Button
@@ -65,13 +95,20 @@ const LogoBtns = () => {
         </div>
       </Button>
 
-      <div className="relative col-span-2 lg:col-span-1 w-full">
+      {/* map + rankings side by side, always visible at the top */}
+      <div className="grid grid-cols-2 gap-2 w-full">
         {/* giallo con testo nero (bianco in dark) */}
         <Link
           to="/generate-map"
-          className="w-full uppercase bg-[#FFFE69] text-black font-bold px-4 py-2 rounded-lg hover:bg-[#dedd52] transition-colors h-full text-center flex items-center justify-center"
+          className="w-full uppercase bg-[#FFFE69] text-black font-bold px-2 md:px-4 py-2 rounded-lg hover:bg-[#dedd52] transition-colors h-full text-center flex items-center justify-center text-sm md:text-base"
         >
           {t("generateMap.generateYourMap")}
+        </Link>
+        <Link
+          to={rankingsEvent ? `/rankings/${rankingsEvent._id}` : "/rankings"}
+          className="w-full uppercase bg-[#FFFE69] text-black font-bold px-2 md:px-4 py-2 rounded-lg hover:bg-[#dedd52] transition-colors h-full text-center flex items-center justify-center text-sm md:text-base"
+        >
+          🏆 {t("visualizeScoreboard")}
         </Link>
       </div>
     </div>
