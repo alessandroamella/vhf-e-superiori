@@ -257,11 +257,14 @@ export function transformHtml(html, req) {
     `<meta property="og:title" content="${title}" />`,
     `<meta property="og:description" content="${description}" />`,
     image && `<meta property="og:image" content="${image}" />`,
-    image && `<meta property="og:image:alt" content="${title}" />`,
+    image && page.imageWidth && `<meta property="og:image:width" content="${Number(page.imageWidth)}" />`,
+    image && page.imageHeight && `<meta property="og:image:height" content="${Number(page.imageHeight)}" />`,
+    image && `<meta property="og:image:alt" content="${page.imageAlt ? escapeAttr(page.imageAlt) : title}" />`,
     `<meta name="twitter:card" content="${image ? "summary_large_image" : "summary"}" />`,
     `<meta name="twitter:title" content="${title}" />`,
     `<meta name="twitter:description" content="${description}" />`,
     image && `<meta name="twitter:image" content="${image}" />`,
+    image && `<meta name="twitter:image:alt" content="${page.imageAlt ? escapeAttr(page.imageAlt) : title}" />`,
   ]
     .filter(Boolean)
     .join("\n  ");
