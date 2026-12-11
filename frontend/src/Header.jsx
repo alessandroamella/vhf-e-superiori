@@ -117,7 +117,7 @@ const Header = () => {
               <div className="min-w-0 flex-1">
                 <LogoBtns />
               </div>
-              <div className="flex w-56 shrink-0">
+              <div className="flex w-48 shrink-0 xl:w-52">
                 <DonateBtn source="header" />
               </div>
             </div>

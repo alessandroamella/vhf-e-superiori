@@ -531,5 +531,10 @@
     "fullscreen": "Full screen",
     "footerLink": "Showcase mode"
   },
-  "firstRadioFlashMob": "First Radio Flash Mob"
+  "firstRadioFlashMob": "First Radio Flash Mob",
+  "headerActions": {
+    "antennas": "Antenni I4GBZ",
+    "map": "Oħloq mappa",
+    "rankings": "Klassifika"
+  }
 }

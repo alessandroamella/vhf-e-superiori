@@ -12,7 +12,7 @@ import { Accordion, Alert, Card, Spinner, Table } from "flowbite-react";
 import { useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { Helmet } from "react-helmet";
 import { Trans, useTranslation } from "react-i18next";
-import { FaHandPointLeft, FaHandPointRight, FaWhatsapp } from "react-icons/fa";
+import { FaWhatsapp } from "react-icons/fa";
 import { LazyLoadImage } from "react-lazy-load-image-component";
 import Zoom from "react-medium-image-zoom";
 import ReactPlaceholder from "react-placeholder";
@@ -434,12 +434,11 @@ const Homepage = () => {
 
                 <div className="my-12" />
 
-                <div className="md:-mt-12 mx-auto max-w-2xl flex flex-col items-center justify-center rounded-2xl border-4 border-blue-600 bg-blue-50 dark:border-yellow-300 dark:bg-gray-800 px-2 py-6 md:px-6">
+                <div className="md:-mt-12 mx-auto max-w-2xl flex flex-col items-center justify-center rounded-2xl border-2 border-blue-600 bg-blue-50 dark:border-yellow-300 dark:bg-gray-800 px-2 py-6 md:px-6">
                   <h2 className="font-bold mb-4 text-center text-xl md:text-2xl tracking-tight text-gray-900 dark:text-white">
                     {t("ifNextStation")}
                   </h2>
-                  <div className="flex items-center justify-center gap-1 md:gap-4">
-                    <FaHandPointRight className="cta-arrow-right anim-loop shrink-0 text-2xl md:text-5xl text-blue-700 dark:text-yellow-300" />
+                  <div className="flex items-center justify-center">
                     <Button
                       className="text-xl md:text-2xl font-extrabold uppercase shadow-lg"
                       color="blue"
@@ -457,7 +456,6 @@ const Homepage = () => {
                     >
                       {t("clickHere")}
                     </Button>
-                    <FaHandPointLeft className="cta-arrow-left anim-loop shrink-0 text-2xl md:text-5xl text-blue-700 dark:text-yellow-300" />
                   </div>
                 </div>
 

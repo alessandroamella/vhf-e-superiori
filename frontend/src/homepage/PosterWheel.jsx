@@ -1,7 +1,13 @@
 import "swiper/css";
 import "swiper/css/effect-coverflow";
 import PropTypes from "prop-types";
-import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 import { useTranslation } from "react-i18next";
 import { FaChevronLeft, FaChevronRight, FaTimes } from "react-icons/fa";
 import { Autoplay, EffectCoverflow, Keyboard } from "swiper/modules";
@@ -12,6 +18,112 @@ const IDLE_RESUME_MS = 20_000; // resume autoplay/zoom after this much idle time
 const AUTOPLAY_DELAY_MS = 3500;
 const SPOTLIGHT_EVERY_MS = 30_000;
 const SPOTLIGHT_MS = 7000;
+const RETURN_GRACE_MS = 2000; // after the tab/window comes back, wait before autoplay restarts
+const ZOOM_MS = 320;
+
+const motionAllowed = () =>
+  !document.documentElement.classList.contains("no-anim") &&
+  !window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+
+/**
+ * Full-screen poster that grows out of the clicked slide (and shrinks back on close).
+ */
+const Lightbox = ({ poster, originRect, onClosed, closeLabel }) => {
+  const imgRef = useRef(null);
+  const [phase, setPhase] = useState("enter"); // enter -> open -> leave
+  const animate = useRef(motionAllowed() && !!originRect);
+
+  // transform that maps the final (centred) image onto the slide it came from
+  const fromSlide = useCallback(() => {
+    const el = imgRef.current;
+    if (!el || !originRect) return "none";
+    const r = el.getBoundingClientRect();
+    if (!r.width || !r.height) return "none";
+    const sx = originRect.width / r.width;
+    const sy = originRect.height / r.height;
+    const dx = originRect.left + originRect.width / 2 - (r.left + r.width / 2);
+    const dy = originRect.top + originRect.height / 2 - (r.top + r.height / 2);
+    return `translate(${dx}px, ${dy}px) scale(${sx}, ${sy})`;
+  }, [originRect]);
+
+  useLayoutEffect(() => {
+    const el = imgRef.current;
+    if (!animate.current || !el) {
+      setPhase("open");
+      return undefined;
+    }
+    const start = () => {
+      el.style.transition = "none";
+      el.style.transform = fromSlide();
+      el.getBoundingClientRect(); // commit the start position
+      el.style.transition = `transform ${ZOOM_MS}ms cubic-bezier(0.2, 0, 0, 1)`;
+      el.style.transform = "none";
+      setPhase("open");
+    };
+    if (el.complete) start();
+    else el.addEventListener("load", start, { once: true });
+    return () => el.removeEventListener("load", start);
+  }, [fromSlide]);
+
+  const close = useCallback(() => {
+    const el = imgRef.current;
+    if (!animate.current || !el) return onClosed();
+    setPhase("leave");
+    el.style.transform = fromSlide();
+    setTimeout(onClosed, ZOOM_MS);
+  }, [fromSlide, onClosed]);
+
+  useEffect(() => {
+    const onKey = (e) => e.key === "Escape" && close();
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [close]);
+
+  const shown = phase === "open";
+  return (
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label={poster.alt}
+      className="fixed inset-0 z-[9999] flex items-center justify-center p-2 cursor-zoom-out"
+      onClick={close}
+      onKeyDown={(e) => e.key === "Escape" && close()}
+    >
+      <div
+        className={`absolute inset-0 bg-black/90 transition-opacity duration-300 ${
+          shown ? "opacity-100" : "opacity-0"
+        }`}
+      />
+      <img
+        ref={imgRef}
+        src={poster.image}
+        alt={poster.alt}
+        className="relative max-w-full max-h-full object-contain rounded-sm will-change-transform"
+      />
+      <button
+        type="button"
+        aria-label={closeLabel}
+        onClick={(e) => {
+          e.stopPropagation();
+          close();
+        }}
+        className={`absolute top-3 right-3 w-12 h-12 rounded-full bg-white/90 text-black flex items-center justify-center transition-opacity duration-300 ${
+          shown ? "opacity-100" : "opacity-0"
+        }`}
+      >
+        <FaTimes className="w-6 h-6" />
+      </button>
+    </div>
+  );
+};
+
+Lightbox.propTypes = {
+  poster: PropTypes.shape({ image: PropTypes.string, alt: PropTypes.string })
+    .isRequired,
+  originRect: PropTypes.object,
+  onClosed: PropTypes.func.isRequired,
+  closeLabel: PropTypes.string,
+};
 
 /**
  * Homepage event posters: coverflow carousel with big arrows, swipe,
@@ -26,8 +138,34 @@ const PosterWheel = ({ posters }) => {
   const [interacting, setInteracting] = useState(false);
   const [lightbox, setLightbox] = useState(null);
   const [spotlightIndex, setSpotlightIndex] = useState(null);
+  // tab hidden / window unfocused: Swiper would queue autoplay steps and replay
+  // them all at once on return, so stop it and restart a bit after coming back
+  const [away, setAway] = useState(false);
 
-  const paused = interacting || !!lightbox;
+  useEffect(() => {
+    let backTimer;
+    const leave = () => {
+      clearTimeout(backTimer);
+      setAway(true);
+    };
+    const back = () => {
+      if (document.hidden) return;
+      clearTimeout(backTimer);
+      backTimer = setTimeout(() => setAway(false), RETURN_GRACE_MS);
+    };
+    const onVisibility = () => (document.hidden ? leave() : back());
+    document.addEventListener("visibilitychange", onVisibility);
+    window.addEventListener("blur", leave);
+    window.addEventListener("focus", back);
+    return () => {
+      clearTimeout(backTimer);
+      document.removeEventListener("visibilitychange", onVisibility);
+      window.removeEventListener("blur", leave);
+      window.removeEventListener("focus", back);
+    };
+  }, []);
+
+  const paused = interacting || away || !!lightbox;
   const spotlight = useScheduledAnimation("posterSpotlight", {
     every: SPOTLIGHT_EVERY_MS,
     duration: SPOTLIGHT_MS,
@@ -89,14 +227,6 @@ const PosterWheel = ({ posters }) => {
     };
   }, [spotlight, posters]);
 
-  // close the lightbox with Esc
-  useEffect(() => {
-    if (!lightbox) return undefined;
-    const onKey = (e) => e.key === "Escape" && setLightbox(null);
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [lightbox]);
-
   const go = (dir) => {
     userInteracted();
     if (dir < 0) swiperRef.current?.slidePrev();
@@ -149,7 +279,11 @@ const PosterWheel = ({ posters }) => {
           const idx = s.clickedSlide?.dataset?.posterIndex;
           if (idx === undefined) return;
           userInteracted();
-          setLightbox(posters[Number(idx)]);
+          const img = s.clickedSlide.querySelector("img");
+          setLightbox({
+            poster: posters[Number(idx)],
+            rect: img?.getBoundingClientRect() ?? null,
+          });
         }}
         className="!py-10"
       >
@@ -186,28 +320,12 @@ const PosterWheel = ({ posters }) => {
       </button>
 
       {lightbox && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label={lightbox.alt}
-          className="fixed inset-0 z-[9999] bg-black/90 flex items-center justify-center p-2 cursor-zoom-out"
-          onClick={() => setLightbox(null)}
-          onKeyDown={(e) => e.key === "Escape" && setLightbox(null)}
-        >
-          <img
-            src={lightbox.image}
-            alt={lightbox.alt}
-            className="max-w-full max-h-full object-contain"
-          />
-          <button
-            type="button"
-            aria-label={t("posterWheel.close")}
-            onClick={() => setLightbox(null)}
-            className="absolute top-3 right-3 w-12 h-12 rounded-full bg-white/90 text-black flex items-center justify-center"
-          >
-            <FaTimes className="w-6 h-6" />
-          </button>
-        </div>
+        <Lightbox
+          poster={lightbox.poster}
+          originRect={lightbox.rect}
+          onClosed={() => setLightbox(null)}
+          closeLabel={t("posterWheel.close")}
+        />
       )}
     </div>
   );

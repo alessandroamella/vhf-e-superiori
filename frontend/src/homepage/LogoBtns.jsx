@@ -14,7 +14,7 @@ import useUserStore from "../stores/userStore";
 
 // every featured action is the same tile: same height, radius and type, only the colour changes
 const TILE =
-  "flex h-12 md:h-14 w-full items-center justify-center rounded-xl px-3 text-center text-xs md:text-sm font-bold uppercase leading-tight tracking-wide text-black shadow-sm transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-600";
+  "flex h-12 md:h-14 w-full xl:w-auto min-w-0 items-center justify-center whitespace-nowrap rounded-xl px-3 text-center text-xs md:text-sm font-bold uppercase tracking-wide text-black shadow-sm transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-600";
 
 const AirscoutBtn = () => {
   const url = "https://forms.gle/3NctoQ7Sy8ksbBQR7";
@@ -44,7 +44,7 @@ const AirscoutBtn = () => {
       to={user ? url : `/login?to=/&openairscout=true`}
       target={user ? "_blank" : undefined}
       rel={user ? "noopener noreferrer" : undefined}
-      className={`${TILE} bg-[#fe8f44] hover:bg-[#fb7c2b]`}
+      className={`${TILE} bg-[#fe8f44] xl:flex-1 hover:bg-[#fb7c2b]`}
     >
       AirScout Italia
     </Link>
@@ -77,26 +77,31 @@ const LogoBtns = () => {
   }, [events]);
 
   return (
-    <div className="grid grid-cols-2 gap-2 xl:grid-cols-4">
+    // one line each, never wrapping; on wide screens the rankings tile is a
+    // compact one (the full rankings link is also in the nav bar below)
+    <div className="grid grid-cols-2 gap-2 xl:flex">
       <AirscoutBtn />
       <Link
         to="/antenne-gianni"
-        className={`${TILE} bg-[#A0CFE7] hover:bg-[#87b0c4]`}
+        className={`${TILE} bg-[#A0CFE7] hover:bg-[#87b0c4] xl:flex-1`}
+        title={t("gianni.mainTitle")}
       >
-        {t("gianni.mainTitle")}
+        {t("headerActions.antennas")}
       </Link>
       <Link
         to="/generate-map"
-        className={`${TILE} bg-[#FFFE69] hover:bg-[#eceb4f]`}
+        className={`${TILE} bg-[#FFFE69] hover:bg-[#eceb4f] xl:flex-1`}
+        title={t("generateMap.generateYourMap")}
       >
-        {t("generateMap.generateYourMap")}
+        {t("headerActions.map")}
       </Link>
       <Link
         to={rankingsEvent ? `/rankings/${rankingsEvent._id}` : "/rankings"}
-        className={`${TILE} gap-1.5 bg-[#FFFE69] hover:bg-[#eceb4f]`}
+        className={`${TILE} gap-1.5 bg-[#FFFE69] hover:bg-[#eceb4f] xl:flex-none xl:px-5`}
+        title={t("visualizeScoreboard")}
       >
         <span aria-hidden="true">🏆</span>
-        <span>{t("visualizeScoreboard")}</span>
+        <span>{t("headerActions.rankings")}</span>
       </Link>
     </div>
   );

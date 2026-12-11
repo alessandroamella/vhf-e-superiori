@@ -535,5 +535,10 @@
     "fullscreen": "Schermo intero",
     "footerLink": "Modalità vetrina"
   },
-  "firstRadioFlashMob": "Primo Radio Flash Mob"
+  "firstRadioFlashMob": "Primo Radio Flash Mob",
+  "headerActions": {
+    "antennas": "Antenne I4GBZ",
+    "map": "Genera mappa",
+    "rankings": "Classifica"
+  }
 }

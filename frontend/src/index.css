@@ -410,42 +410,6 @@ html.no-anim .logo-flip {
   animation: none;
 }
 
-/* Activator CTA: arrows nudge towards the button */
-@keyframes cta-nudge-right {
-  0%,
-  60%,
-  100% {
-    transform: translateX(0);
-  }
-  70%,
-  90% {
-    transform: translateX(10px);
-  }
-  80% {
-    transform: translateX(2px);
-  }
-}
-@keyframes cta-nudge-left {
-  0%,
-  60%,
-  100% {
-    transform: translateX(0);
-  }
-  70%,
-  90% {
-    transform: translateX(-10px);
-  }
-  80% {
-    transform: translateX(-2px);
-  }
-}
-.cta-arrow-right {
-  animation: cta-nudge-right 2s ease-in-out infinite;
-}
-.cta-arrow-left {
-  animation: cta-nudge-left 2s ease-in-out infinite;
-}
-
 /* Header main buttons (photo/video, beacon, login, rankings):
    bold text with a periodic white -> yellow shift, staggered.
    Elements also carry .anim-loop (stopped by the animations toggle). */
