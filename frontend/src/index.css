@@ -64,7 +64,7 @@ a {
   width: auto;
   height: auto;
   min-height: 44px;
-  @apply top-8 md:top-14 right-2 md:right-6;
+  @apply top-4 md:top-5 right-2 md:right-6;
 }
 
 /* Burger icon + "MENU" label (one clickable target) */
@@ -315,11 +315,11 @@ html.no-anim .anim-loop * {
   0%,
   100% {
     transform: scale(1);
-    box-shadow: 0 0 0 0 rgba(250, 204, 21, 0.55);
+    box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.5);
   }
   50% {
-    transform: scale(1.04);
-    box-shadow: 0 0 16px 6px rgba(250, 204, 21, 0.55);
+    transform: scale(1.03);
+    box-shadow: 0 0 14px 4px rgba(220, 38, 38, 0.45);
   }
 }
 .donate-glow {

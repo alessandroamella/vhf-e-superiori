@@ -5,13 +5,16 @@ import {
   isAfter,
   isBefore,
 } from "date-fns";
-import { Button } from "flowbite-react";
 import { useContext, useEffect, useMemo } from "react";
 import ReactGA from "react-ga4";
 import { useTranslation } from "react-i18next";
 import { Link, useSearchParams } from "react-router";
 import { EventsContext } from "../App";
 import useUserStore from "../stores/userStore";
+
+// every featured action is the same tile: same height, radius and type, only the colour changes
+const TILE =
+  "flex h-12 md:h-14 w-full items-center justify-center rounded-xl px-3 text-center text-xs md:text-sm font-bold uppercase leading-tight tracking-wide text-black shadow-sm transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-600";
 
 const AirscoutBtn = () => {
   const url = "https://forms.gle/3NctoQ7Sy8ksbBQR7";
@@ -37,22 +40,14 @@ const AirscoutBtn = () => {
   }, [isOpenAirscout, search, setSearch, user]);
 
   return (
-    <Button
-      as={user ? "a" : Link}
+    <Link
       to={user ? url : `/login?to=/&openairscout=true`}
-      href={user ? url : `/login?to=/&openairscout=true`}
       target={user ? "_blank" : undefined}
       rel={user ? "noopener noreferrer" : undefined}
-      className="w-full m-0 p-0 md:p-2 bg-[#fe8f44] hover:bg-[#fb7c2b] dark:bg-[#fe8f44] dark:hover:bg-[#fb7c2b] text-black font-bold uppercase"
+      className={`${TILE} bg-[#fe8f44] hover:bg-[#fb7c2b]`}
     >
-      <div className="hidden md:flex flex-col items-center justify-center leading-tight">
-        <span className="tracking-wide">AirScout</span>
-        <span className="tracking-widest">Italia</span>
-      </div>
-      <div className="flex md:hidden flex-col items-center justify-center leading-tight">
-        <span className="tracking-wide">AirScout Italia</span>
-      </div>
-    </Button>
+      AirScout Italia
+    </Link>
   );
 };
 
@@ -82,35 +77,27 @@ const LogoBtns = () => {
   }, [events]);
 
   return (
-    <div className="flex flex-wrap gap-2 md:gap-4 md:justify-start">
+    <div className="grid grid-cols-2 gap-2 xl:grid-cols-4">
       <AirscoutBtn />
-
-      <Button
-        as={Link}
+      <Link
         to="/antenne-gianni"
-        className="w-full bg-[#A0CFE7] m-0 p-0 hover:bg-[##87b0c4] dark:bg-[#6b8c9c] dark:hover:bg-[#536c78] text-black dark:text-white font-bold uppercase"
+        className={`${TILE} bg-[#A0CFE7] hover:bg-[#87b0c4]`}
       >
-        <div className="flex flex-col items-center justify-center leading-tight">
-          <span className="tracking-wide">{t("gianni.mainTitle")}</span>
-        </div>
-      </Button>
-
-      {/* map + rankings side by side, always visible at the top */}
-      <div className="grid grid-cols-2 gap-2 w-full">
-        {/* giallo con testo nero (bianco in dark) */}
-        <Link
-          to="/generate-map"
-          className="w-full uppercase bg-[#FFFE69] text-black font-bold px-2 md:px-4 py-2 rounded-lg hover:bg-[#dedd52] transition-colors h-full text-center flex items-center justify-center text-sm md:text-base"
-        >
-          {t("generateMap.generateYourMap")}
-        </Link>
-        <Link
-          to={rankingsEvent ? `/rankings/${rankingsEvent._id}` : "/rankings"}
-          className="w-full uppercase bg-[#FFFE69] text-black font-bold px-2 md:px-4 py-2 rounded-lg hover:bg-[#dedd52] transition-colors h-full text-center flex items-center justify-center text-sm md:text-base"
-        >
-          🏆 {t("visualizeScoreboard")}
-        </Link>
-      </div>
+        {t("gianni.mainTitle")}
+      </Link>
+      <Link
+        to="/generate-map"
+        className={`${TILE} bg-[#FFFE69] hover:bg-[#eceb4f]`}
+      >
+        {t("generateMap.generateYourMap")}
+      </Link>
+      <Link
+        to={rankingsEvent ? `/rankings/${rankingsEvent._id}` : "/rankings"}
+        className={`${TILE} gap-1.5 bg-[#FFFE69] hover:bg-[#eceb4f]`}
+      >
+        <span aria-hidden="true">🏆</span>
+        <span>{t("visualizeScoreboard")}</span>
+      </Link>
     </div>
   );
 };

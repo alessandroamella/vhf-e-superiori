@@ -28,23 +28,23 @@ const Flags = () => {
   const wobbleIndex = useFlagWobble("flags-wobble", LANGUAGES.length);
 
   return (
-    <div className="flex flex-col gap-1">
-      <span className="text-sm font-extrabold uppercase tracking-wide text-gray-800 dark:text-white">
+    <div className="flex flex-col items-end gap-1.5">
+      <span className="text-[11px] font-bold uppercase tracking-wider text-gray-500 dark:text-gray-300">
         LANGUAGE / LINGUA
       </span>
-      <div className="flex gap-3">
+      <div className="flex gap-2">
         {LANGUAGES.map(([countryCode, countryName, languageCode], i) => (
           <button
             type="button"
             key={countryCode}
-            className="cursor-pointer transition-transform hover:scale-110"
+            className="cursor-pointer rounded-[3px] transition-transform hover:-translate-y-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-600"
             onClick={() => handleLanguageChange(languageCode)}
             title={countryName}
           >
             <span className={`block ${wobbleIndex === i ? "flag-wobble" : ""}`}>
               <Flag
                 code={countryCode}
-                className="h-[44px] w-[44px] rounded object-cover drop-shadow"
+                className="h-[30px] w-10 rounded-[3px] object-cover shadow-sm ring-1 ring-black/10"
                 alt={countryName}
               />
             </span>
