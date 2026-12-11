@@ -1,5 +1,5 @@
 import { isValidObjectId } from "../data";
-import { PageMeta, SeoNotFound } from "../types";
+import { BuiltPage, PageMeta, SeoNotFound } from "../types";
 import { buildBeacon, buildBeaconList } from "./beacon";
 import { buildBlogList, buildBlogPost } from "./blog";
 import { buildEvent } from "./event";
@@ -9,8 +9,8 @@ import { buildPost, buildProfile, buildSocialList } from "./social";
 export class SeoBadId extends Error {}
 
 const withId =
-  (fn: (id: string) => Promise<PageMeta>) =>
-  (id: string): Promise<PageMeta> => {
+  (fn: (id: string) => Promise<BuiltPage>) =>
+  (id: string): Promise<BuiltPage> => {
     if (!isValidObjectId(id) || id.length !== 24) throw new SeoBadId();
     return fn(id);
   };
@@ -28,7 +28,7 @@ export function normalizePath(raw: string): string {
   return p.startsWith("/") ? p : `/${p}`;
 }
 
-const STATIC: Record<string, () => Promise<PageMeta>> = {
+const STATIC: Record<string, () => Promise<BuiltPage>> = {
   "/": buildHome,
   "/blog": buildBlogList,
   "/beacon": buildBeaconList,
@@ -37,7 +37,7 @@ const STATIC: Record<string, () => Promise<PageMeta>> = {
 
 const RESERVED = new Set(["editor", "edit", "new", "map"]);
 
-export async function buildPage(rawPath: string): Promise<PageMeta> {
+export async function buildPageWithCard(rawPath: string): Promise<BuiltPage> {
   const path = normalizePath(rawPath);
   const fixed = STATIC[path];
   if (fixed) return fixed();
@@ -57,4 +57,10 @@ export async function buildPage(rawPath: string): Promise<PageMeta> {
     default:
       return buildProfile(id);
   }
+}
+
+/** Page JSON (without the internal card data). */
+export async function buildPage(rawPath: string): Promise<PageMeta> {
+  const { card: _card, ...page } = await buildPageWithCard(rawPath);
+  return page;
 }

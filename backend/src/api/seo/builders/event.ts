@@ -1,5 +1,6 @@
 import { EventData, getEvent } from "../data";
-import { PageMeta, SeoNotFound } from "../types";
+import { BuiltPage, SeoNotFound } from "../types";
+import { withCard } from "../utils/card";
 import {
   absoluteUrl,
   footer,
@@ -41,21 +42,34 @@ export function eventMarkdown(e: EventData): string {
     .join("\n\n");
 }
 
-export async function buildEvent(id: string): Promise<PageMeta> {
+export async function buildEvent(id: string): Promise<BuiltPage> {
   const e = await getEvent(id);
   if (!e) throw new SeoNotFound();
   const base = `${e.name}: ${formatDate(e.date)}, banda ${e.band}${freqs(e) ? ` (${freqs(e)} MHz)` : ""}.`;
   const desc = e.description
     ? `${base} ${stripHtml(e.description)}`
     : `${base} Evento radioamatoriale di VHF e Superiori.`;
-  return {
-    title: pageTitle(e.name),
-    description: toDescription(desc),
-    image: e.logoUrl ? absoluteUrl(e.logoUrl) : undefined,
-    type: "website",
-    canonical: eventUrl(e._id),
-    markdown: eventMarkdown(e),
-  };
+  return withCard(
+    {
+      title: pageTitle(e.name),
+      description: toDescription(desc),
+      type: "website",
+      canonical: eventUrl(e._id),
+      markdown: eventMarkdown(e),
+    },
+    {
+      title: e.name,
+      subtitle: [
+        formatDate(e.date),
+        e.band ? `Banda ${e.band}` : "",
+        freqs(e) ? `${freqs(e)} MHz` : "",
+      ]
+        .filter(Boolean)
+        .join(" · "),
+      sourceImage: e.logoUrl ? absoluteUrl(e.logoUrl) : undefined,
+    },
+    e.updatedAt,
+  );
 }
 
 /** Upcoming events first (ascending); if none, the most recent past ones. */

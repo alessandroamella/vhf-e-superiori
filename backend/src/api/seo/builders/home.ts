@@ -1,5 +1,6 @@
 import { getBlogPosts, getEvents } from "../data";
-import { PageMeta } from "../types";
+import { BuiltPage } from "../types";
+import { withCard } from "../utils/card";
 import { absoluteUrl, footer, SITE_NAME } from "../utils/text";
 import { blogListItem } from "./blog";
 import { eventListItem, pickNextEvents } from "./event";
@@ -36,12 +37,18 @@ export async function homeMarkdown(): Promise<string> {
   ].join("\n\n");
 }
 
-export async function buildHome(): Promise<PageMeta> {
-  return {
-    title: `${SITE_NAME} - Flash Mob Radioamatoriale`,
-    description: SITE_SUMMARY,
-    type: "website",
-    canonical: absoluteUrl("/"),
-    markdown: await homeMarkdown(),
-  };
+export async function buildHome(): Promise<BuiltPage> {
+  return withCard(
+    {
+      title: `${SITE_NAME} - Flash Mob Radioamatoriale`,
+      description: SITE_SUMMARY,
+      type: "website",
+      canonical: absoluteUrl("/"),
+      markdown: await homeMarkdown(),
+    },
+    {
+      title: "Radio Flash Mob radioamatoriale",
+      subtitle: "Il flash mob mensile sulle bande VHF e superiori",
+    },
+  );
 }

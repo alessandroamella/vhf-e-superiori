@@ -1,5 +1,6 @@
 import { BeaconData, getBeacon, getBeacons } from "../data";
-import { PageMeta, SeoNotFound } from "../types";
+import { BuiltPage, SeoNotFound } from "../types";
+import { withCard } from "../utils/card";
 import {
   absoluteUrl,
   footer,
@@ -37,18 +38,27 @@ export function beaconMarkdown(b: BeaconData): string {
   ].join("\n\n");
 }
 
-export async function buildBeacon(id: string): Promise<PageMeta> {
+export async function buildBeacon(id: string): Promise<BuiltPage> {
   const b = await getBeacon(id);
   if (!b) throw new SeoNotFound();
-  return {
-    title: pageTitle(`Beacon ${b.callsign}`),
-    description: toDescription(
-      `Beacon ${b.callsign} su ${fmtFreq(b.frequency)}, ${b.qthStr} (${b.locator}), ${b.power} W, antenna ${b.antenna}.`,
-    ),
-    type: "website",
-    canonical: beaconUrl(b._id),
-    markdown: beaconMarkdown(b),
-  };
+  return withCard(
+    {
+      title: pageTitle(`Beacon ${b.callsign}`),
+      description: toDescription(
+        `Beacon ${b.callsign} su ${fmtFreq(b.frequency)}, ${b.qthStr} (${b.locator}), ${b.power} W, antenna ${b.antenna}.`,
+      ),
+      type: "website",
+      canonical: beaconUrl(b._id),
+      markdown: beaconMarkdown(b),
+    },
+    {
+      title: `Beacon ${b.callsign}`,
+      subtitle: [fmtFreq(b.frequency), b.locator, b.qthStr]
+        .filter(Boolean)
+        .join(" · "),
+    },
+    b.updatedAt,
+  );
 }
 
 export async function beaconListMarkdown(): Promise<string> {
@@ -62,15 +72,21 @@ export async function beaconListMarkdown(): Promise<string> {
   ].join("\n\n");
 }
 
-export async function buildBeaconList(): Promise<PageMeta> {
+export async function buildBeaconList(): Promise<BuiltPage> {
   const beacons = await getBeacons();
-  return {
-    title: pageTitle("Beacon"),
-    description: toDescription(
-      `Elenco dei ${beacons.length} beacon radioamatoriali censiti da VHF e Superiori, con frequenza, locator e caratteristiche.`,
-    ),
-    type: "website",
-    canonical: absoluteUrl("/beacon"),
-    markdown: await beaconListMarkdown(),
-  };
+  return withCard(
+    {
+      title: pageTitle("Beacon"),
+      description: toDescription(
+        `Elenco dei ${beacons.length} beacon radioamatoriali censiti da VHF e Superiori, con frequenza, locator e caratteristiche.`,
+      ),
+      type: "website",
+      canonical: absoluteUrl("/beacon"),
+      markdown: await beaconListMarkdown(),
+    },
+    {
+      title: "Beacon",
+      subtitle: `${beacons.length} beacon radioamatoriali censiti`,
+    },
+  );
 }
