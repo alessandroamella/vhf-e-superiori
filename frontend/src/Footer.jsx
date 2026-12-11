@@ -8,14 +8,19 @@ import { ViewsContext } from "./App";
 
 const Footer = () => {
   const { views } = useContext(ViewsContext);
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const isItalian = (i18n.resolvedLanguage || i18n.language || "it").startsWith(
+    "it",
+  );
 
   return (
     <div className="bg-lightGray-normal dark:bg-gray-700 dark:text-white p-4 flex items-center flex-col md:flex-row justify-center">
       <span className="text-center">
         {t("websiteBy")}{" "}
         <a
-          href="https://www.amella.it/"
+          href={
+            isItalian ? "https://www.amella.it/it" : "https://www.amella.it"
+          }
           target="_blank"
           rel="noopener noreferrer"
           onClick={() => {
