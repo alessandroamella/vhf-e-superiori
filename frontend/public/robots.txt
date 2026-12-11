@@ -1,3 +1,16 @@
 # https://www.robotstxt.org/robotstxt.html
+# Content-Signal: https://contentsignals.org (search, live AI answers and AI training all allowed)
 User-agent: *
-Disallow:
+Content-Signal: search=yes, ai-input=yes, ai-train=yes
+Allow: /
+Disallow: /api/
+Disallow: /eventmanager
+Disallow: /qsomanager/
+Disallow: /profile
+Disallow: /resetpw
+Disallow: /blog/editor
+Disallow: /blog/edit/
+Disallow: /beacon/editor
+Disallow: /social/new
+
+Sitemap: https://vhfesuperiori.eu/sitemap.xml

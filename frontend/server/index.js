@@ -3,10 +3,12 @@ import express from "express";
 import helmet from "helmet";
 import permissionsPolicy from "permissions-policy";
 import ViteExpress from "vite-express";
+import { seoMiddleware, transformHtml } from "./seo.js";
 
 const app = express();
 ViteExpress.config({
   mode: "production",
+  transformer: transformHtml,
 });
 
 const port = Number(process.env.PORT);
@@ -87,6 +89,9 @@ app.use(
     },
   }),
 );
+
+// LLM-readable Markdown, llms.txt, sitemap.xml, per-page social meta (see seo.js)
+app.use(seoMiddleware());
 
 // Serve public directory
 // const publicDir = join(process.cwd(), "public");

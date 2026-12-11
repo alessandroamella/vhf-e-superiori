@@ -12,7 +12,7 @@
     "build:backend": "pnpm --filter @vhf-e-superiori/backend build",
     "check": "pnpm biome check",
     "check:write": "pnpm biome check --write",
-    "check:staged": "pnpm biome check --staged",
+    "check:staged": "pnpm biome check --staged --no-errors-on-unmatched",
     "clean": "pnpm run --parallel clean",
     "start:backend": "pnpm --filter @vhf-e-superiori/backend start",
     "start:frontend-server": "pnpm --filter @vhf-e-superiori/frontend-server start",
