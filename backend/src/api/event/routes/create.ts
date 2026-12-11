@@ -2,6 +2,7 @@ import { Request, Response, Router } from "express";
 import { checkSchema } from "express-validator";
 import { INTERNAL_SERVER_ERROR } from "http-status";
 import { logger } from "../../../shared";
+import { resolveEventBand } from "../../../utils/bands";
 import { createError, validate } from "../../helpers";
 import EventModel from "../models";
 import createSchema from "../schemas/createSchema";
@@ -56,6 +57,7 @@ router.post(
       const {
         name,
         band,
+        frequencyMhz,
         description,
         date,
         logoUrl,
@@ -70,6 +72,7 @@ router.post(
       logger.debug({
         name,
         band,
+        frequencyMhz,
         description,
         date,
         logoUrl,
@@ -82,7 +85,8 @@ router.post(
       });
       const event = await EventModel.create({
         name,
-        band,
+        band: resolveEventBand(band, frequencyMhz),
+        frequencyMhz,
         description,
         date,
         logoUrl,

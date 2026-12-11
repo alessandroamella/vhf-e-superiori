@@ -7,6 +7,7 @@ import { Errors } from "../../errors";
 import { createError, validate } from "../../helpers";
 import JoinRequest from "../../joinRequest/models";
 import { Qso } from "../../qso/models";
+import { clearYearlyRankingsCache } from "../../rankings/cache";
 import EventModel from "../models";
 
 const router = Router();
@@ -126,6 +127,7 @@ router.delete(
 
       // 6. Finally, delete the event itself
       await EventModel.deleteOne({ _id: event._id });
+      clearYearlyRankingsCache();
 
       logger.info(`Successfully deleted event ${event.name} (${event._id}) and all associated data:
         - Join requests: ${joinRequestCount}

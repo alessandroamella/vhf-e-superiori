@@ -2,7 +2,9 @@ import { Request, Response, Router } from "express";
 import { checkSchema, param } from "express-validator";
 import { INTERNAL_SERVER_ERROR } from "http-status";
 import { logger } from "../../../shared";
+import { resolveEventBand } from "../../../utils/bands";
 import { createError, validate } from "../../helpers";
+import { clearYearlyRankingsCache } from "../../rankings/cache";
 import EventModel from "../models";
 import updateSchema from "../schemas/updateSchema";
 
@@ -65,6 +67,7 @@ router.put(
       const {
         name,
         band,
+        frequencyMhz,
         description,
         date,
         logoUrl,
@@ -79,7 +82,8 @@ router.put(
         { _id: req.params._id },
         {
           name,
-          band,
+          band: resolveEventBand(band, frequencyMhz),
+          frequencyMhz,
           description,
           date,
           logoUrl,
@@ -92,6 +96,8 @@ router.put(
         },
         { new: true },
       );
+      // frequency/date may have changed: yearly ODX buckets are stale
+      clearYearlyRankingsCache();
       res.json(event?.toObject());
     } catch (err) {
       logger.error("Error while updating event");

@@ -21,10 +21,16 @@ const createSchema: Schema = {
       },
     },
   },
+  // derived from frequencyMhz when that's set; kept for legacy events
   band: {
     isString: { options: [] },
     trim: { options: [] },
     isLength: { options: { min: 1 } },
+    optional: true,
+  },
+  frequencyMhz: {
+    isFloat: { options: { gt: 0, lt: 300000 } },
+    toFloat: true,
   },
   date: {
     isISO8601: { options: [] },

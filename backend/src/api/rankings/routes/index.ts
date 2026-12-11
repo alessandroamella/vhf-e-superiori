@@ -4,7 +4,7 @@ import { param } from "express-validator";
 import { BAD_REQUEST, INTERNAL_SERVER_ERROR } from "http-status";
 import moment from "moment";
 import { logger } from "../../../shared";
-import { topOdx } from "../../../utils/distance";
+import { odxByFrequency, topOdx } from "../../../utils/distance";
 import type { UserDoc } from "../../auth/models";
 import { Errors } from "../../errors";
 import Event, { EventDoc } from "../../event/models";
@@ -311,18 +311,18 @@ router.get("/", async (req, res) => {
         $lte: isCurrentYear ? new Date() : endOfYear.toDate(),
       },
     },
-    { _id: 1 },
+    { _id: 1, frequencyMhz: 1 },
   ).sort({ date: 1 }); // Sort by date to process in chronological order
 
   if (!events || events.length === 0) {
     logger.debug("No events found for the current solar year.");
     yearlyRankingsCache.set(year, {
       date: moment(),
-      data: { stationRankings: [], userRankings: [] },
+      data: { stationRankings: [], userRankings: [], odxByFrequency: [] },
     }); // Cache empty result
     return res.json({
       event: null,
-      rankings: { stationRankings: [], userRankings: [] },
+      rankings: { stationRankings: [], userRankings: [], odxByFrequency: [] },
     });
   }
 
@@ -337,6 +337,7 @@ router.get("/", async (req, res) => {
   >();
 
   const allYearQsos: QsoDoc[] = [];
+  const qsosByEvent: { frequencyMhz?: number | null; qsos: QsoDoc[] }[] = [];
   for (const event of events) {
     logger.debug(`Processing event ${event._id} for yearly rankings`);
 
@@ -354,6 +355,7 @@ router.get("/", async (req, res) => {
     });
 
     allYearQsos.push(...qsos);
+    qsosByEvent.push({ frequencyMhz: event.frequencyMhz, qsos });
 
     const stations = await JoinRequest.find({
       forEvent: event._id,
@@ -428,6 +430,7 @@ router.get("/", async (req, res) => {
     stationRankings,
     userRankings,
     odx: topOdx(allYearQsos),
+    odxByFrequency: odxByFrequency(qsosByEvent),
   };
   yearlyRankingsCache.set(year, { date: moment(), data: rankingsData });
   res.json({ event: null, rankings: rankingsData });

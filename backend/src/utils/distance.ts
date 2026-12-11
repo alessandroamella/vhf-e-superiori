@@ -1,4 +1,5 @@
 import { getDistance, getGreatCircleBearing } from "geolib";
+import { bandFromFrequency, bandLabel } from "./bands";
 
 type Coords = {
   fromStationLat?: number | null;
@@ -78,4 +79,56 @@ export function topOdx(qsos: OdxQso[], limit = 10): OdxEntry[] {
   return [...best.values()]
     .sort((a, b) => b.distanceKm - a.distanceKm)
     .slice(0, limit);
+}
+
+export type OdxBucket = {
+  /** representative frequency of the bucket (lowest seen), null = events without a frequency */
+  frequencyMhz: number | null;
+  /** IARU band name ("2m"), null for the unassigned bucket */
+  label: string | null;
+  band: string | null;
+  qsoCount: number;
+  entries: OdxEntry[];
+};
+
+/**
+ * Yearly ODX split by event frequency. Events in the same IARU band
+ * (e.g. 144.0 and 144.3) share a bucket; events without a frequency
+ * go into a `frequencyMhz: null` bucket, sorted last.
+ */
+export function odxByFrequency(
+  groups: { frequencyMhz?: number | null; qsos: OdxQso[] }[],
+  limit = 10,
+): OdxBucket[] {
+  const buckets = new Map<
+    string,
+    { frequencyMhz: number | null; label: string | null; qsos: OdxQso[] }
+  >();
+  for (const g of groups) {
+    const f = g.frequencyMhz && g.frequencyMhz > 0 ? g.frequencyMhz : null;
+    const label = f === null ? null : bandLabel(f);
+    const key = label ?? "__none__";
+    const b = buckets.get(key);
+    if (b) {
+      b.qsos.push(...g.qsos);
+      if (f !== null && (b.frequencyMhz === null || f < b.frequencyMhz))
+        b.frequencyMhz = f;
+    } else {
+      buckets.set(key, { frequencyMhz: f, label, qsos: [...g.qsos] });
+    }
+  }
+  return [...buckets.values()]
+    .filter((b) => b.qsos.length > 0)
+    .map((b) => ({
+      frequencyMhz: b.frequencyMhz,
+      label: b.label,
+      band: b.frequencyMhz === null ? null : bandFromFrequency(b.frequencyMhz),
+      qsoCount: b.qsos.length,
+      entries: topOdx(b.qsos, limit),
+    }))
+    .sort(
+      (a, b) =>
+        (a.frequencyMhz ?? Number.POSITIVE_INFINITY) -
+        (b.frequencyMhz ?? Number.POSITIVE_INFINITY),
+    );
 }

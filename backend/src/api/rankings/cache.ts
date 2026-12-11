@@ -1,5 +1,5 @@
 import type { Moment } from "moment";
-import type { OdxEntry } from "../../utils/distance";
+import type { OdxBucket, OdxEntry } from "../../utils/distance";
 import type { Ranking } from "./schemas";
 
 // In-memory cache for yearly rankings, per year
@@ -9,6 +9,7 @@ export type YearlyRankingsCacheEntry = {
     stationRankings: Ranking[];
     userRankings: Ranking[];
     odx?: OdxEntry[];
+    odxByFrequency?: OdxBucket[];
   };
 };
 
