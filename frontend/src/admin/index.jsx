@@ -410,8 +410,14 @@ const AdminManager = () => {
                             </p>
                             <p className="font-normal text-gray-700 dark:text-gray-400">
                               📡 <strong>{e.band}</strong>
-                              {e.frequencyMhz ? (
-                                <> · {frequencyLabel(e.frequencyMhz)}</>
+                              {e.frequenciesMhz?.length ? (
+                                <>
+                                  {" "}
+                                  ·{" "}
+                                  {e.frequenciesMhz
+                                    .map((f) => frequencyLabel(f))
+                                    .join(" + ")}
+                                </>
                               ) : (
                                 <span className="ml-2 inline-block px-2 py-0.5 rounded bg-yellow-200 text-yellow-900 text-xs font-bold">
                                   ⚠️ frequenza mancante

@@ -62,7 +62,23 @@ const CreateEditEventModal = ({
 
   const [name, setName] = useState("");
   const [band, setBand] = useState("");
-  const [frequencyMhz, setFrequencyMhz] = useState("");
+  // event frequencies in MHz (more than one for dual-band events)
+  const [frequencies, setFrequencies] = useState([]);
+  const [customFrequency, setCustomFrequency] = useState("");
+  const toggleFrequency = (f) =>
+    setFrequencies((prev) =>
+      prev.includes(f)
+        ? prev.filter((x) => x !== f)
+        : [...prev, f].sort((a, b) => a - b),
+    );
+  const addCustomFrequency = () => {
+    const f = Number(String(customFrequency).replace(",", "."));
+    if (!(f > 0)) return;
+    setFrequencies((prev) =>
+      prev.includes(f) ? prev : [...prev, f].sort((a, b) => a - b),
+    );
+    setCustomFrequency("");
+  };
   const [date, setDate] = useState(
     `${new Date().toISOString().slice(0, -14)}T10:00`,
   );
@@ -101,7 +117,8 @@ const CreateEditEventModal = ({
   const populateForm = useCallback((e) => {
     setName(e.name);
     setBand(e.band);
-    setFrequencyMhz(e.frequencyMhz ?? "");
+    setFrequencies(Array.isArray(e.frequenciesMhz) ? e.frequenciesMhz : []);
+    setCustomFrequency("");
     setDate(formatInTimeZone(e.date, "Europe/Rome", "yyyy-MM-dd'T'HH:mm"));
     setJoinStart(
       formatInTimeZone(e.joinStart, "Europe/Rome", "yyyy-MM-dd'T'HH:mm"),
@@ -141,7 +158,8 @@ const CreateEditEventModal = ({
   const resetForm = useCallback(() => {
     setName("");
     setBand("");
-    setFrequencyMhz("");
+    setFrequencies([]);
+    setCustomFrequency("");
     setDate(`${new Date().toISOString().slice(0, -14)}T10:00`);
     setJoinStart(`${new Date("2023/01/01").toISOString().slice(0, -14)}T00:00`);
     setJoinDeadline(`${new Date().toISOString().slice(0, -14)}T10:00`);
@@ -183,13 +201,21 @@ const CreateEditEventModal = ({
   async function createEvent(e) {
     e.preventDefault();
 
+    if (frequencies.length === 0 && (!eventEditing || !band)) {
+      setAlert({
+        color: "failure",
+        msg: "Seleziona almeno una frequenza",
+      });
+      return;
+    }
+
     setDisabled(true);
 
     try {
       const obj = {
         name,
         band,
-        frequencyMhz: frequencyMhz === "" ? undefined : Number(frequencyMhz),
+        frequenciesMhz: frequencies.length ? frequencies : undefined,
         date,
         joinStart,
         joinDeadline,
@@ -884,44 +910,74 @@ const CreateEditEventModal = ({
               <div className="mb-2 block">
                 <Label htmlFor="event-frequency" value="Frequenza (MHz)" />
               </div>
+              <p className="mb-2 text-sm text-gray-600 dark:text-gray-400">
+                Clicca una o più frequenze (più di una per gli eventi su due
+                bande, es. 6m e 23cm)
+              </p>
               <div className="flex flex-wrap items-center gap-2">
+                {[...new Set([...QUICK_FREQUENCIES, ...frequencies])]
+                  .sort((a, b) => a - b)
+                  .map((f) => {
+                    const on = frequencies.includes(f);
+                    return (
+                      <button
+                        key={f}
+                        type="button"
+                        disabled={disabled}
+                        aria-pressed={on}
+                        onClick={() => toggleFrequency(f)}
+                        className={`px-3 py-1 rounded-full border text-sm font-semibold ${
+                          on
+                            ? "bg-blue-600 text-white border-blue-600"
+                            : "border-gray-300 text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700"
+                        }`}
+                      >
+                        {on ? "✓ " : ""}
+                        {frequencyLabel(f)}
+                      </button>
+                    );
+                  })}
+              </div>
+              <div className="mt-2 flex items-center gap-2">
                 <TextInput
                   id="event-frequency"
                   type="number"
                   inputMode="decimal"
                   step="any"
                   min="0.001"
-                  placeholder="144"
-                  required={!eventEditing || !band}
-                  value={frequencyMhz}
-                  onChange={(e) => setFrequencyMhz(e.target.value)}
+                  placeholder="Altra frequenza (MHz)"
+                  value={customFrequency}
+                  onChange={(e) => setCustomFrequency(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") {
+                      e.preventDefault();
+                      addCustomFrequency();
+                    }
+                  }}
                   disabled={disabled}
-                  className="w-36"
+                  className="w-52"
                 />
-                {QUICK_FREQUENCIES.map((f) => (
-                  <button
-                    key={f}
-                    type="button"
-                    disabled={disabled}
-                    onClick={() => setFrequencyMhz(String(f))}
-                    className={`px-3 py-1 rounded-full border text-sm ${
-                      Number(frequencyMhz) === f
-                        ? "bg-blue-600 text-white border-blue-600"
-                        : "border-gray-300 text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700"
-                    }`}
-                  >
-                    {frequencyLabel(f)}
-                  </button>
-                ))}
+                <Button
+                  type="button"
+                  color="light"
+                  size="sm"
+                  disabled={disabled || !(Number(customFrequency) > 0)}
+                  onClick={addCustomFrequency}
+                >
+                  Aggiungi
+                </Button>
               </div>
-              {Number(frequencyMhz) > 0 && (
+              {frequencies.length > 0 && (
                 <p className="mt-1 text-sm text-gray-600 dark:text-gray-400">
-                  Banda: <strong>{frequencyLabel(Number(frequencyMhz))}</strong>{" "}
-                  ({bandFromFrequency(Number(frequencyMhz))})
+                  Banda:{" "}
+                  <strong>
+                    {frequencies.map((f) => frequencyLabel(f)).join(" + ")}
+                  </strong>{" "}
+                  ({[...new Set(frequencies.map(bandFromFrequency))].join("/")})
                 </p>
               )}
             </div>
-            {!(Number(frequencyMhz) > 0) && eventEditing && (
+            {frequencies.length === 0 && eventEditing && (
               <div>
                 <div className="mb-2 block">
                   <Label

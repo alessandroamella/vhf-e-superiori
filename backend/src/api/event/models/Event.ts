@@ -21,12 +21,14 @@ import { modelOptions, prop, Severity } from "@typegoose/typegoose";
  *          band:
  *            type: string
  *            minLength: 1
- *            description: Radio band class of the event (VHF/UHF...), derived from frequencyMhz when set
- *          frequencyMhz:
- *            type: number
- *            minimum: 0
- *            exclusiveMinimum: true
- *            description: Operating frequency of the event in MHz (e.g. 144, 432)
+ *            description: Radio band class of the event (VHF, UHF, VHF/UHF...), derived from frequenciesMhz when set
+ *          frequenciesMhz:
+ *            type: array
+ *            items:
+ *              type: number
+ *              minimum: 0
+ *              exclusiveMinimum: true
+ *            description: Operating frequencies of the event in MHz (e.g. [144] or [50, 1296] for a dual-band event)
  *          date:
  *            type: string
  *            format: date-time
@@ -63,8 +65,8 @@ export class EventClass {
   @prop({ required: true, minlength: 1 })
   public band!: string;
 
-  @prop({ required: false, min: 0 })
-  public frequencyMhz?: number;
+  @prop({ type: () => [Number], default: undefined })
+  public frequenciesMhz?: number[];
 
   @prop({ required: true })
   public date!: Date;

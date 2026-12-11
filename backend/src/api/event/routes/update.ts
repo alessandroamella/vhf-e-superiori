@@ -67,7 +67,7 @@ router.put(
       const {
         name,
         band,
-        frequencyMhz,
+        frequenciesMhz,
         description,
         date,
         logoUrl,
@@ -82,8 +82,8 @@ router.put(
         { _id: req.params._id },
         {
           name,
-          band: resolveEventBand(band, frequencyMhz),
-          frequencyMhz,
+          band: resolveEventBand(band, frequenciesMhz),
+          frequenciesMhz,
           description,
           date,
           logoUrl,

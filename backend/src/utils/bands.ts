@@ -45,10 +45,75 @@ export function bandLabel(mhz: number): string {
   return band ? band.label : formatMhz(mhz);
 }
 
-/** Event band: derived from the frequency when there is one, else the legacy free-text value. */
+/**
+ * Event band: derived from the frequencies when there are any
+ * ("VHF", or "VHF/UHF" for a dual-band event), else the legacy free text.
+ */
 export function resolveEventBand(
   band?: string,
-  frequencyMhz?: number,
+  frequenciesMhz?: number[],
 ): string | undefined {
-  return frequencyMhz ? bandFromFrequency(frequencyMhz) : band;
+  if (!frequenciesMhz?.length) return band;
+  const classes = [...frequenciesMhz]
+    .sort((a, b) => a - b)
+    .map(bandFromFrequency);
+  return [...new Set(classes)].join("/");
+}
+
+// "2M", "2MT", "70 CM", "6 MT" -> IARU label ("2m", "70cm", "6m")
+const BAND_TEXT_RE = /^(\d+(?:[.,]\d+)?)\s*(MT|M|CM|MM)$/;
+
+/** Candidate MHz values for a number that may be in MHz, kHz or Hz. */
+const scaledCandidates = (n: number) => [n, n / 1000, n / 1_000_000];
+
+/**
+ * Which of the event's frequencies a QSO belongs to.
+ * Single-frequency events: always that one. Multi-frequency events: from the
+ * QSO's numeric `frequency`, then its free-text `band` ("23CM", "144285",
+ * "VHF" when only one of the event's frequencies is VHF). null = can't tell.
+ */
+export function assignQsoFrequency(
+  eventFrequencies: number[] | undefined | null,
+  qso: { frequency?: number | null; band?: string | null },
+): number | null {
+  const freqs = (eventFrequencies || []).filter((f) => f > 0);
+  if (freqs.length === 0) return null;
+  if (freqs.length === 1) return freqs[0];
+
+  const byLabel = new Map(freqs.map((f) => [bandLabel(f), f]));
+  const fromNumber = (n: number) => {
+    for (const mhz of scaledCandidates(n)) {
+      const f = byLabel.get(bandLabel(mhz));
+      if (f !== undefined) return f;
+    }
+    return null;
+  };
+
+  if (typeof qso.frequency === "number" && qso.frequency > 0) {
+    const f = fromNumber(qso.frequency);
+    if (f !== null) return f;
+  }
+
+  const text = (qso.band || "").trim().toUpperCase();
+  if (!text) return null;
+
+  const m = text.match(BAND_TEXT_RE);
+  if (m) {
+    const unit = m[2] === "MT" ? "m" : m[2].toLowerCase();
+    const label = `${m[1].replace(",", ".")}${unit}`;
+    const f = byLabel.get(label);
+    if (f !== undefined) return f;
+  }
+
+  const num = Number(text.replace(",", "."));
+  if (Number.isFinite(num) && num > 0) {
+    const f = fromNumber(num);
+    if (f !== null) return f;
+  }
+
+  if (text === "VHF" || text === "UHF" || text === "SHF" || text === "HF") {
+    const matching = freqs.filter((f) => bandFromFrequency(f) === text);
+    if (matching.length === 1) return matching[0];
+  }
+  return null;
 }

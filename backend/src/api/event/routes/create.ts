@@ -57,7 +57,7 @@ router.post(
       const {
         name,
         band,
-        frequencyMhz,
+        frequenciesMhz,
         description,
         date,
         logoUrl,
@@ -72,7 +72,7 @@ router.post(
       logger.debug({
         name,
         band,
-        frequencyMhz,
+        frequenciesMhz,
         description,
         date,
         logoUrl,
@@ -85,8 +85,8 @@ router.post(
       });
       const event = await EventModel.create({
         name,
-        band: resolveEventBand(band, frequencyMhz),
-        frequencyMhz,
+        band: resolveEventBand(band, frequenciesMhz),
+        frequenciesMhz,
         description,
         date,
         logoUrl,

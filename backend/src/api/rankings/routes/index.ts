@@ -4,6 +4,7 @@ import { param } from "express-validator";
 import { BAD_REQUEST, INTERNAL_SERVER_ERROR } from "http-status";
 import moment from "moment";
 import { logger } from "../../../shared";
+import { assignQsoFrequency } from "../../../utils/bands";
 import { odxByFrequency, topOdx } from "../../../utils/distance";
 import type { UserDoc } from "../../auth/models";
 import { Errors } from "../../errors";
@@ -311,7 +312,7 @@ router.get("/", async (req, res) => {
         $lte: isCurrentYear ? new Date() : endOfYear.toDate(),
       },
     },
-    { _id: 1, frequencyMhz: 1 },
+    { _id: 1, frequenciesMhz: 1 },
   ).sort({ date: 1 }); // Sort by date to process in chronological order
 
   if (!events || events.length === 0) {
@@ -355,7 +356,13 @@ router.get("/", async (req, res) => {
     });
 
     allYearQsos.push(...qsos);
-    qsosByEvent.push({ frequencyMhz: event.frequencyMhz, qsos });
+    // dual-band events: each QSO goes to the frequency it was made on
+    for (const qso of qsos) {
+      qsosByEvent.push({
+        frequencyMhz: assignQsoFrequency(event.frequenciesMhz, qso),
+        qsos: [qso],
+      });
+    }
 
     const stations = await JoinRequest.find({
       forEvent: event._id,
