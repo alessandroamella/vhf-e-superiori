@@ -24,6 +24,7 @@ import postRoutes from "../post/routes";
 import qrzRoutes from "../qrz/routes";
 import qsoRoutes from "../qso/routes";
 import rankingsRoutes from "../rankings/routes";
+import seoRoutes from "../seo/routes";
 import notFound from "./notFound";
 
 import "../jobs"; // cron jobs
@@ -138,6 +139,7 @@ router.use("/document", documentRoutes);
 router.use("/rankings", rankingsRoutes);
 router.use("/beacon", beaconRoutes);
 router.use("/location", locationRoutes);
+router.use("/seo", seoRoutes);
 router.use("/autocomplete", autocompleteRoutes);
 router.use("/blog", blogRoutes);
 router.use("/backup", backupRoutes);
