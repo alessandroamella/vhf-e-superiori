@@ -87,7 +87,7 @@ router.post(
             .status(BAD_REQUEST)
             .json(createError(Errors.USER_NOT_FOUND));
         }
-        _fromStation = fromStation;
+        _fromStation = fromStation as unknown as UserDoc;
       }
 
       const fromStation = _fromStation._id.toString();

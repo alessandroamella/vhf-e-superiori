@@ -26,6 +26,8 @@ overrides:
   "js-yaml@>=4.0.0 <4.3.2": "^4.3.2"
   "glob@>=9.0.0 <14.0.6": "^14.0.6"
   "minimatch@>=7.0.0 <11.0.10": "^11.0.10"
+  "css-what@<8.1.0": "^8.1.0"
+  "mongodb@<7.9.0": "~7.9.1"
 
 # pnpm <11 equivalent of allowBuilds (server still runs pnpm 10)
 onlyBuiltDependencies:

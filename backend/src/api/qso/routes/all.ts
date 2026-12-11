@@ -1,7 +1,7 @@
 import { Router } from "express";
 import { query } from "express-validator";
 import { INTERNAL_SERVER_ERROR } from "http-status";
-import { FilterQuery } from "mongoose";
+import { QueryFilter, Types } from "mongoose";
 import { logger } from "../../../shared/logger";
 import { User } from "../../auth/models";
 import { createError, validate } from "../../helpers";
@@ -87,20 +87,24 @@ router.get(
       const limit = parseInt(req.query.limit as string, 10) as number;
       const skip = parseInt(req.query.offset as string, 10) as number;
 
-      const query: FilterQuery<QsoClass> = {};
-      if (req.query.event) query.event = req.query.event;
-      if (req.query.fromStation) query.fromStation = req.query.fromStation;
-      if (req.query.callsign) query.callsign = req.query.callsign;
+      const query: QueryFilter<QsoClass> = {};
+      if (req.query.event) query.event = String(req.query.event);
+      if (req.query.fromStation)
+        query.fromStation = String(req.query.fromStation);
+      if (req.query.callsign) query.callsign = String(req.query.callsign);
       if (req.query.callsignAnywhere) {
+        const callsignAnywhere = String(req.query.callsignAnywhere);
         // fromStation is an ObjectId ref: look the user up by callsign
         const stationUser = await User.findOne(
-          { callsign: req.query.callsignAnywhere },
+          { callsign: callsignAnywhere },
           { _id: 1 },
         );
         query.$or = [
-          { callsign: req.query.callsignAnywhere },
-          { fromStationCallsignOverride: req.query.callsignAnywhere },
-          ...(stationUser ? [{ fromStation: stationUser._id }] : []),
+          { callsign: callsignAnywhere },
+          { fromStationCallsignOverride: callsignAnywhere },
+          ...(stationUser
+            ? [{ fromStation: stationUser._id as Types.ObjectId }]
+            : []),
         ];
       }
 

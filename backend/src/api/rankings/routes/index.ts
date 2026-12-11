@@ -192,7 +192,7 @@ router.get(
           .status(BAD_REQUEST)
           .json(createError(Errors.EVENT_NOT_FOUND));
       }
-      event = _event;
+      event = _event as unknown as EventDoc;
     } catch (err) {
       logger.error("Error getting event for rankings");
       logger.error(err);
@@ -200,7 +200,7 @@ router.get(
     }
 
     // Get rankings
-    const qsos = await Qso.find(
+    const qsos = (await Qso.find(
       { event: event._id },
       {
         emailSent: 0,
@@ -211,7 +211,7 @@ router.get(
     ).populate({
       path: "fromStation",
       select: "callsign isDev isAdmin",
-    });
+    })) as unknown as QsoDoc[];
 
     const stations = await JoinRequest.find({
       forEvent: event._id,
@@ -342,7 +342,7 @@ router.get("/", async (req, res) => {
   for (const event of events) {
     logger.debug(`Processing event ${event._id} for yearly rankings`);
 
-    const qsos = await Qso.find(
+    const qsos = (await Qso.find(
       { event: event._id },
       {
         emailSent: 0,
@@ -353,7 +353,7 @@ router.get("/", async (req, res) => {
     ).populate({
       path: "fromStation",
       select: "callsign isDev isAdmin",
-    });
+    })) as unknown as QsoDoc[];
 
     allYearQsos.push(...qsos);
     // dual-band events: each QSO goes to the frequency it was made on

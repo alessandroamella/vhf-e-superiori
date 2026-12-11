@@ -122,8 +122,8 @@ async function returnUserWithPosts(
     } = {
       ...user,
       pp: qrzData?.pictureUrl,
-      posts,
-      qsos,
+      posts: posts as unknown as BasePostClass[],
+      qsos: qsos as unknown as QsoClass[],
       locator:
         (user.lat && user.lon && location.calculateQth(user.lat, user.lon)) ||
         undefined,

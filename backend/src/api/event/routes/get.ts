@@ -1,7 +1,7 @@
 import { Request, Response, Router } from "express";
 import { param } from "express-validator";
 import { BAD_REQUEST, INTERNAL_SERVER_ERROR } from "http-status";
-import { FilterQuery } from "mongoose";
+import { QueryFilter } from "mongoose";
 import { logger } from "../../../shared";
 import { Errors } from "../../errors";
 import { createError, validate } from "../../helpers";
@@ -45,7 +45,7 @@ router.get(
           .status(BAD_REQUEST)
           .json(createError(Errors.EVENT_NOT_FOUND));
       }
-      const q: FilterQuery<JoinRequestClass> = {
+      const q: QueryFilter<JoinRequestClass> = {
         forEvent: event._id,
       };
       if (!req.user?.isAdmin) {

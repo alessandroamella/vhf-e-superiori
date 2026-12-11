@@ -54,7 +54,7 @@ import { Errors } from "../../errors";
  *            format: date-time
  *            description: Document update date (handled by MongoDB)
  */
-@pre<BasePostClass>("save", function (next) {
+@pre<BasePostClass>("save", function () {
   // Controlla che ci sia almeno una foto o un video
   if (
     this.pictures.length === 0 &&
@@ -62,9 +62,7 @@ import { Errors } from "../../errors";
     this.isProcessing === false
   ) {
     logger.error(`No content uploaded for post ${this._id}`);
-    next(new Error(Errors.NO_CONTENT));
-  } else {
-    next();
+    throw new Error(Errors.NO_CONTENT);
   }
 })
 @modelOptions({

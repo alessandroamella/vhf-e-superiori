@@ -363,7 +363,7 @@ router.post(
           fromStationCallsignOverride: operatorCallsign,
         };
 
-        qsoData.push(qso);
+        qsoData.push(qso as unknown as (typeof qsoData)[number]);
       }
 
       if (qsoData.length === 0) {

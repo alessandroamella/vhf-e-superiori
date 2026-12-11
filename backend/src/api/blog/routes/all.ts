@@ -1,7 +1,7 @@
 import { Router } from "express";
 import { query } from "express-validator";
 import { INTERNAL_SERVER_ERROR } from "http-status";
-import { FilterQuery } from "mongoose";
+import { QueryFilter } from "mongoose";
 import { logger } from "../../../shared/logger";
 import { escapeRegex } from "../../../utils/escape";
 import { createError, validate } from "../../helpers";
@@ -71,8 +71,8 @@ router.get(
       const limit = parseInt(req.query.limit as string, 10) as number;
       const skip = parseInt(req.query.offset as string, 10) as number;
 
-      const query: FilterQuery<BlogPostClass> = {};
-      if (req.query.fromUser) query.fromUser = req.query.fromUser;
+      const query: QueryFilter<BlogPostClass> = {};
+      if (req.query.fromUser) query.fromUser = String(req.query.fromUser);
       if (req.query.q) {
         query.$or = [
           {

@@ -87,7 +87,7 @@ router.get("/", validate, async (_req, res) => {
       }
       const beaconWithProps: BeaconLeanWithProp = {
         ...beacon,
-        properties: props,
+        properties: props as unknown as BeaconLeanWithProp["properties"],
       };
       beaconsWithProps.push(beaconWithProps);
     }

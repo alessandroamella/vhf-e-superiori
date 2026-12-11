@@ -1,7 +1,7 @@
 import { Router } from "express";
 import { query } from "express-validator";
 import { INTERNAL_SERVER_ERROR } from "http-status";
-import { FilterQuery, isValidObjectId } from "mongoose";
+import { isValidObjectId, QueryFilter } from "mongoose";
 import { logger } from "../../../shared/logger";
 import type { UserDoc } from "../../auth/models";
 import { Comment } from "../../comment/models";
@@ -91,7 +91,7 @@ router.get(
   validate,
   async (req, res) => {
     try {
-      const query: FilterQuery<BasePostClass> = {
+      const query: QueryFilter<BasePostClass> = {
         isProcessing: false,
         hidden: false,
       };
