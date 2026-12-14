@@ -536,7 +536,8 @@
   "headerActions": {
     "antennas": "Antenas I4GBZ",
     "map": "Crear mapa",
-    "rankings": "Clasificación"
+    "rankings": "Clasificación",
+    "software": "Software IC8TEM"
   },
   "myProfile": "Mi perfil",
   "language": "Idioma",
@@ -545,5 +546,28 @@
   "animationsLabel": "Animaciones",
   "preferences": "Preferencias",
   "donateWithPaypal": "Donar con PayPal",
-  "headerLogin": "Acceder"
+  "headerLogin": "Acceder",
+  "ic8tem": {
+    "title": "Programas gratuitos de radioafición de IC8TEM",
+    "metaDescription": "Programas gratuitos de radioafición de Costantino Cerrotta IC8TEM: previsiones de propagación VHF, capa E, EME, antenas y más.",
+    "pageTitle": "Programas gratuitos de radioafición de IC8TEM",
+    "intro": "Costantino Cerrotta IC8TEM, desde Capri (JN70CN), desarrolla y regala a la comunidad radioaficionada programas de previsión de propagación y para trabajar en VHF y superiores. Funcionan en Windows, macOS y Linux, están en varios idiomas y se actualizan solos.",
+    "badgeFree": "Gratuitos",
+    "badgePlatforms": "Windows, macOS, Linux",
+    "badgeLanguages": "Multilingüe",
+    "badgeUpdate": "Actualización automática",
+    "visitSite": "Web de IC8TEM",
+    "sectionVhf": "Previsiones y propagación VHF",
+    "sectionVhfDesc": "Troposfera, esporádica E y otros modos de propagación por encima de 30 MHz.",
+    "sectionOther": "Otras herramientas",
+    "sectionOtherDesc": "Antenas, EME, rotores y control de radio.",
+    "download": "Descargar",
+    "details": "Ficha completa",
+    "openDetails": "Abrir la ficha de {{name}}",
+    "screenshotAlt": "Captura de {{name}}",
+    "followTitle": "Síguelo y apóyalo",
+    "linkSite": "Web oficial",
+    "linkFacebook": "Grupo de Facebook",
+    "thanks": "Gracias a Costantino IC8TEM por el tiempo que dedica a estos programas y por permitirnos presentarlos aquí. Si te resultan útiles, puedes invitarle a un café en Ko-fi."
+  }
 }

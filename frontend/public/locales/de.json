@@ -536,7 +536,8 @@
   "headerActions": {
     "antennas": "Antennen I4GBZ",
     "map": "Karte erstellen",
-    "rankings": "Rangliste"
+    "rankings": "Rangliste",
+    "software": "IC8TEM-Software"
   },
   "myProfile": "Mein Profil",
   "language": "Sprache",
@@ -545,5 +546,28 @@
   "animationsLabel": "Animationen",
   "preferences": "Einstellungen",
   "donateWithPaypal": "Mit PayPal spenden",
-  "headerLogin": "Anmelden"
+  "headerLogin": "Anmelden",
+  "ic8tem": {
+    "title": "Kostenlose Amateurfunk-Programme von IC8TEM",
+    "metaDescription": "Kostenlose Amateurfunk-Programme von Costantino Cerrotta IC8TEM: VHF-Ausbreitungsvorhersagen, E-Schicht, EME, Antennen und mehr.",
+    "pageTitle": "Kostenlose Amateurfunk-Programme von IC8TEM",
+    "intro": "Costantino Cerrotta IC8TEM aus Capri (JN70CN) entwickelt Programme für Ausbreitungsvorhersagen und den Betrieb auf VHF und höher und stellt sie der Funkgemeinschaft kostenlos zur Verfügung. Sie laufen unter Windows, macOS und Linux, sind mehrsprachig und aktualisieren sich selbst.",
+    "badgeFree": "Kostenlos",
+    "badgePlatforms": "Windows, macOS, Linux",
+    "badgeLanguages": "Mehrsprachig",
+    "badgeUpdate": "Automatische Updates",
+    "visitSite": "Website von IC8TEM",
+    "sectionVhf": "VHF-Vorhersagen und Ausbreitung",
+    "sectionVhfDesc": "Troposphäre, Sporadic E und weitere Ausbreitungsarten oberhalb von 30 MHz.",
+    "sectionOther": "Weitere Werkzeuge",
+    "sectionOtherDesc": "Antennen, EME, Rotoren und Funkgerätesteuerung.",
+    "download": "Herunterladen",
+    "details": "Alle Details",
+    "openDetails": "Seite von {{name}} öffnen",
+    "screenshotAlt": "Screenshot von {{name}}",
+    "followTitle": "Folgen und unterstützen",
+    "linkSite": "Offizielle Website",
+    "linkFacebook": "Facebook-Gruppe",
+    "thanks": "Danke an Costantino IC8TEM für die Zeit, die er in diese Programme steckt, und dafür, dass wir sie hier vorstellen dürfen. Wenn sie dir nützen, kannst du ihm auf Ko-fi einen Kaffee spendieren."
+  }
 }

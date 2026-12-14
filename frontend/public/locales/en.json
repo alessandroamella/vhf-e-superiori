@@ -539,7 +539,8 @@
   "headerActions": {
     "antennas": "I4GBZ antennas",
     "map": "Make your map",
-    "rankings": "Rankings"
+    "rankings": "Rankings",
+    "software": "IC8TEM software"
   },
   "myProfile": "My profile",
   "language": "Language",
@@ -548,5 +549,28 @@
   "animationsLabel": "Animations",
   "preferences": "Preferences",
   "donateWithPaypal": "Donate with PayPal",
-  "headerLogin": "Log in"
+  "headerLogin": "Log in",
+  "ic8tem": {
+    "title": "Free ham radio programs by IC8TEM",
+    "metaDescription": "Free ham radio programs by Costantino Cerrotta IC8TEM: VHF propagation forecasts, E layer, EME, antennas and more.",
+    "pageTitle": "Free ham radio programs by IC8TEM",
+    "intro": "Costantino Cerrotta IC8TEM, from Capri (JN70CN), develops and gives to the ham community programs for propagation forecasts and for working VHF and above. They run on Windows, macOS and Linux, are available in several languages and update themselves.",
+    "badgeFree": "Free",
+    "badgePlatforms": "Windows, macOS, Linux",
+    "badgeLanguages": "Multilingual",
+    "badgeUpdate": "Automatic updates",
+    "visitSite": "IC8TEM's website",
+    "sectionVhf": "VHF forecasts and propagation",
+    "sectionVhfDesc": "Troposphere, sporadic E and other propagation modes above 30 MHz.",
+    "sectionOther": "Other tools",
+    "sectionOtherDesc": "Antennas, EME, rotators and radio control.",
+    "download": "Download",
+    "details": "Full details",
+    "openDetails": "Open the page for {{name}}",
+    "screenshotAlt": "Screenshot of {{name}}",
+    "followTitle": "Follow and support him",
+    "linkSite": "Official website",
+    "linkFacebook": "Facebook group",
+    "thanks": "Thanks to Costantino IC8TEM for the time he puts into these programs and for letting us present them here. If you find them useful, you can buy him a coffee on Ko-fi."
+  }
 }

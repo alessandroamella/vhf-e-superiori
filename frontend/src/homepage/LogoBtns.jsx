@@ -43,7 +43,7 @@ const AirscoutBtn = () => {
   );
 };
 
-// the three featured tiles; the header puts them in its grid next to the donate tile
+// the four featured tiles; the header puts them in its grid next to the donate tile
 const LogoBtns = () => {
   const { t } = useTranslation();
 
@@ -56,6 +56,13 @@ const LogoBtns = () => {
         title={t("gianni.mainTitle")}
       >
         {t("headerActions.antennas")}
+      </Link>
+      <Link
+        to="/software-ic8tem"
+        className={`${TILE} bg-[#A9E2B0] hover:bg-[#8ecf97]`}
+        title={t("ic8tem.title")}
+      >
+        {t("headerActions.software")}
       </Link>
       <Link
         to="/generate-map"

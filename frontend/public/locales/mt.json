@@ -535,7 +535,8 @@
   "headerActions": {
     "antennas": "Antenni I4GBZ",
     "map": "Oħloq mappa",
-    "rankings": "Klassifika"
+    "rankings": "Klassifika",
+    "software": "Software IC8TEM"
   },
   "myProfile": "Il-profil tiegħi",
   "language": "Lingwa",
@@ -544,5 +545,28 @@
   "animationsLabel": "Animazzjonijiet",
   "preferences": "Preferenzi",
   "donateWithPaypal": "Agħti b'PayPal",
-  "headerLogin": "Idħol"
+  "headerLogin": "Idħol",
+  "ic8tem": {
+    "title": "Programmi b'xejn tar-radjudilettanti minn IC8TEM",
+    "metaDescription": "Programmi b'xejn tar-radjudilettanti minn Costantino Cerrotta IC8TEM: tbassir tal-propagazzjoni VHF, saff E, EME, antenni u aktar.",
+    "pageTitle": "Programmi b'xejn tar-radjudilettanti minn IC8TEM",
+    "intro": "Costantino Cerrotta IC8TEM, minn Capri (JN70CN), jiżviluppa u jagħti lill-komunità tar-radjudilettanti programmi għat-tbassir tal-propagazzjoni u għax-xogħol fuq VHF u ogħla. Jaħdmu fuq Windows, macOS u Linux, huma f'diversi lingwi u jaġġornaw lilhom infushom.",
+    "badgeFree": "B'xejn",
+    "badgePlatforms": "Windows, macOS, Linux",
+    "badgeLanguages": "Multilingwi",
+    "badgeUpdate": "Aġġornament awtomatiku",
+    "visitSite": "Is-sit ta' IC8TEM",
+    "sectionVhf": "Tbassir u propagazzjoni VHF",
+    "sectionVhfDesc": "Troposfera, sporadic E u modi oħra ta' propagazzjoni 'l fuq minn 30 MHz.",
+    "sectionOther": "Għodod oħra",
+    "sectionOtherDesc": "Antenni, EME, rotaturi u kontroll tar-radju.",
+    "download": "Niżżel",
+    "details": "Id-dettalji kollha",
+    "openDetails": "Iftaħ il-paġna ta' {{name}}",
+    "screenshotAlt": "Screenshot ta' {{name}}",
+    "followTitle": "Segwih u appoġġjah",
+    "linkSite": "Is-sit uffiċjali",
+    "linkFacebook": "Grupp Facebook",
+    "thanks": "Grazzi lil Costantino IC8TEM taż-żmien li jaħli fuq dawn il-programmi u talli ħallielna nippreżentawhom hawn. Jekk jgħinuk, tista' tixtrilu kafè fuq Ko-fi."
+  }
 }

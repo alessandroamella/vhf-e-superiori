@@ -21,6 +21,7 @@ import EqslRedirect from "./event/EqslRedirect";
 import Qso from "./event/Qso";
 import QsoManager from "./event/QsoManager";
 import Rankings from "./event/Rankings";
+import SoftwareIc8tem from "./ic8tem/SoftwareIc8tem";
 import GenerateMapPublicPage from "./map/GenerateMapPublicPage"; // <-- NUOVA IMPORTAZIONE
 import Profile from "./profile";
 import ResetPw from "./profile/ResetPw";
@@ -107,6 +108,7 @@ const AppRoutes = () => {
             <Route path="/blog/edit/:id" element={<BlogPostEditor />} />
             <Route path="/blog/:id" element={<BlogPostViewer />} />
             <Route path="/antenne-gianni" element={<AntenneGianni />} />
+            <Route path="/software-ic8tem" element={<SoftwareIc8tem />} />
             <Route path="/donazioni" element={<Donation />} />
             {/* NUOVA ROTTA */}
             <Route path="/generate-map" element={<GenerateMapPublicPage />} />

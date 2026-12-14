@@ -172,15 +172,15 @@ const Header = () => {
               </div>
             </div>
             {/* row 2 (md+): featured tiles + donate, all the same height */}
-            <div className="hidden grid-cols-4 gap-2 md:grid">
+            <div className="hidden grid-cols-4 gap-2 md:grid lg:grid-cols-5">
               <LogoBtns />
-              <DonateBtn source="header" />
+              <DonateBtn source="header" className="col-span-4 lg:col-span-1" />
             </div>
           </div>
         </div>
         <div className="mt-3 grid grid-cols-2 gap-2 md:hidden">
           <LogoBtns />
-          <DonateBtn source="header" />
+          <DonateBtn source="header" className="col-span-2" />
         </div>
         {/* below xl the nav sits in its own segmented bar */}
         <nav
