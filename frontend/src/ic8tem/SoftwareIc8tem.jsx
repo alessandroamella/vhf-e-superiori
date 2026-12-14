@@ -95,9 +95,7 @@ const Section = ({ title, subtitle, programs, lang }) => (
     <h2 className="text-2xl font-bold text-gray-900 dark:text-white">
       {title}
     </h2>
-    <p className="mb-5 mt-1 max-w-3xl text-gray-600 dark:text-gray-400">
-      {subtitle}
-    </p>
+    <p className="mb-5 mt-1 text-gray-600 dark:text-gray-400">{subtitle}</p>
     <div className="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3">
       {programs.map((p) => (
         <ProgramCard key={p.id} program={p} lang={lang} />
@@ -141,7 +139,7 @@ const SoftwareIc8tem = () => {
             <h1 className="text-3xl font-bold text-gray-900 dark:text-white">
               {t("ic8tem.title")}
             </h1>
-            <p className="mt-4 max-w-3xl text-lg leading-relaxed text-gray-700 dark:text-gray-300">
+            <p className="mt-4 text-lg leading-relaxed text-gray-700 dark:text-gray-300">
               {t("ic8tem.intro")}
             </p>
             <ul className="mt-4 flex flex-wrap gap-2">
@@ -200,7 +198,7 @@ const SoftwareIc8tem = () => {
                 </li>
               ))}
             </ul>
-            <p className="mt-5 max-w-3xl text-gray-700 dark:text-gray-300">
+            <p className="mt-5 text-gray-700 dark:text-gray-300">
               {t("ic8tem.thanks")}
             </p>
           </footer>
