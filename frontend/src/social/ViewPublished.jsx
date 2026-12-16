@@ -1,18 +1,7 @@
 import axios from "axios";
 import { getDate } from "date-fns";
 import { de, enGB, es, fr, it, mt } from "date-fns/locale";
-import {
-  Alert,
-  Avatar,
-  Button,
-  Card,
-  Dropdown,
-  Label,
-  Modal,
-  Spinner,
-  Table,
-  Tooltip,
-} from "flowbite-react";
+import { Alert, Avatar, Button, Dropdown, Modal, Table } from "flowbite-react";
 import { useEffect, useMemo, useState } from "react";
 import { Helmet } from "react-helmet";
 import { useTranslation } from "react-i18next";
@@ -24,7 +13,6 @@ import {
   FaPlus,
 } from "react-icons/fa";
 import { MapContainer, Polyline, TileLayer } from "react-leaflet";
-import ReactPlaceholder from "react-placeholder";
 import {
   Link,
   useLocation,
@@ -120,8 +108,6 @@ const ViewPublished = () => {
 
   const { callsign } = useParams();
 
-  const [showMap, setShowMap] = useState(false);
-
   // hide the floating button while the footer is on screen, so it doesn't cover it
   const [footerVisible, setFooterVisible] = useState(false);
   useEffect(() => {
@@ -133,7 +119,6 @@ const ViewPublished = () => {
     observer.observe(footer);
     return () => observer.disconnect();
   }, []);
-  const [isFakeLoading, setIsFakeLoading] = useState(false);
 
   useEffect(() => {
     window.scrollTo({
@@ -141,21 +126,6 @@ const ViewPublished = () => {
       behavior: "smooth",
     });
   }, []);
-
-  useEffect(() => {
-    if (isFakeLoading) {
-      setTimeout(
-        () => {
-          setShowMap(true);
-          setIsFakeLoading(false);
-          setTimeout(() => {
-            document.getElementById("user-map-container")?.scrollIntoView();
-          }, 200);
-        },
-        100 + Math.floor(Math.random() * 900),
-      );
-    }
-  }, [isFakeLoading]);
 
   useEffect(() => {
     async function fetchPosts() {
@@ -210,16 +180,7 @@ const ViewPublished = () => {
       searchParams.set("event", _id);
     }
     setSearchParams(searchParams);
-    setShowMap(false);
-    setIsFakeLoading(true);
   };
-
-  // biome-ignore lint/correctness/useExhaustiveDependencies: we want to run this only once
-  useEffect(() => {
-    if (searchParams.get("event")) {
-      setIsFakeLoading(true);
-    }
-  }, []);
 
   const qsoPoints = useMemo(() => {
     if (!validQsos) return;
@@ -483,298 +444,295 @@ const ViewPublished = () => {
             <span className="hidden md:inline">{t("insertPhotoVideo")}</span>
           </Button>
 
-          {/* hero */}
-          {user?.callsign ? (
-            <header className="flex flex-row items-center gap-4 sm:gap-8 pb-8 border-b border-gray-200 dark:border-gray-700">
-              <div className="shrink-0">
-                <Avatar
-                  size="lg"
-                  rounded
-                  img={user?.pp}
-                  alt="Profile"
-                  className="sm:hidden"
-                />
-                <Avatar
-                  size="xl"
-                  rounded
-                  img={user?.pp}
-                  alt="Profile"
-                  className="hidden sm:flex"
-                />
-              </div>
-              <div className="flex flex-col gap-1 min-w-0">
-                <CallsignLoading
-                  user={user}
-                  className="text-4xl md:text-6xl font-extrabold tracking-tight leading-none"
-                />
-                {user?.name && <p className="text-lg mt-2">{user.name}</p>}
-                {user?.createdAt && (
-                  <p className="text-gray-500 dark:text-gray-400 text-sm">
-                    {t("memberSince")}
-                    {i18n.language?.startsWith("it") &&
-                    [1, 8].includes(getDate(new Date(user.createdAt)))
-                      ? "l'"
-                      : " "}
-                    {formatInTimeZone(
-                      user.createdAt,
-                      "Europe/Rome",
-                      "d MMMM yyyy",
-                      {
-                        locale: dateLocales[i18n.language?.slice(0, 2)] || it,
-                      },
+          {/* top area: hero + map */}
+          {(user || !loaded) && (
+            <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-8 lg:gap-10 items-start pb-8 border-b border-gray-200 dark:border-gray-700">
+              {user?.callsign ? (
+                <header className="flex flex-row items-center gap-4 sm:gap-8">
+                  <div className="shrink-0">
+                    <Avatar
+                      size="lg"
+                      rounded
+                      img={user?.pp}
+                      alt="Profile"
+                      className="sm:hidden"
+                    />
+                    <Avatar
+                      size="xl"
+                      rounded
+                      img={user?.pp}
+                      alt="Profile"
+                      className="hidden sm:flex"
+                    />
+                  </div>
+                  <div className="flex flex-col gap-1 min-w-0">
+                    <CallsignLoading
+                      user={user}
+                      className="text-4xl md:text-6xl font-extrabold tracking-tight leading-none"
+                    />
+                    {user?.name && <p className="text-lg mt-2">{user.name}</p>}
+                    {user?.createdAt && (
+                      <p className="text-gray-500 dark:text-gray-400 text-sm">
+                        {t("memberSince")}
+                        {i18n.language?.startsWith("it") &&
+                        [1, 8].includes(getDate(new Date(user.createdAt)))
+                          ? "l'"
+                          : " "}
+                        {formatInTimeZone(
+                          user.createdAt,
+                          "Europe/Rome",
+                          "d MMMM yyyy",
+                          {
+                            locale:
+                              dateLocales[i18n.language?.slice(0, 2)] || it,
+                          },
+                        )}
+                      </p>
                     )}
-                  </p>
-                )}
-                <a
-                  href={`https://www.qrz.com/db/${user.callsign}`}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex w-fit items-center gap-1.5 text-sm text-cyan-700 dark:text-cyan-300 hover:underline rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-600 dark:focus-visible:ring-cyan-300"
+                    <a
+                      href={`https://www.qrz.com/db/${user.callsign}`}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex w-fit items-center gap-1.5 text-sm text-cyan-700 dark:text-cyan-300 hover:underline rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-600 dark:focus-visible:ring-cyan-300"
+                    >
+                      qrz.com/{user.callsign}
+                      <FaExternalLinkAlt
+                        className="h-3 w-3"
+                        aria-hidden="true"
+                      />
+                    </a>
+                    {statsLine && (
+                      <p className="text-gray-500 dark:text-gray-400 mt-2">
+                        {statsLine}
+                      </p>
+                    )}
+                  </div>
+                </header>
+              ) : (
+                <div
+                  className="flex flex-col sm:flex-row sm:items-center gap-5 sm:gap-8 animate-pulse"
+                  aria-hidden="true"
                 >
-                  qrz.com/{user.callsign}
-                  <FaExternalLinkAlt className="h-3 w-3" aria-hidden="true" />
-                </a>
-                {statsLine && (
-                  <p className="text-gray-500 dark:text-gray-400 mt-2">
-                    {statsLine}
-                  </p>
-                )}
-              </div>
-            </header>
-          ) : (
-            !loaded && (
-              <div
-                className="flex flex-col sm:flex-row sm:items-center gap-5 sm:gap-8 pb-8 border-b border-gray-200 dark:border-gray-700 animate-pulse"
-                aria-hidden="true"
-              >
-                <div className="h-36 w-36 rounded-full bg-gray-200 dark:bg-gray-700" />
-                <div className="flex flex-col gap-3">
-                  <div className="h-12 w-56 rounded bg-gray-200 dark:bg-gray-700" />
-                  <div className="h-5 w-40 rounded bg-gray-200 dark:bg-gray-700" />
-                  <div className="h-4 w-48 rounded bg-gray-200 dark:bg-gray-700" />
+                  <div className="h-36 w-36 rounded-full bg-gray-200 dark:bg-gray-700" />
+                  <div className="flex flex-col gap-3">
+                    <div className="h-12 w-56 rounded bg-gray-200 dark:bg-gray-700" />
+                    <div className="h-5 w-40 rounded bg-gray-200 dark:bg-gray-700" />
+                    <div className="h-4 w-48 rounded bg-gray-200 dark:bg-gray-700" />
+                  </div>
                 </div>
-              </div>
-            )
+              )}
+
+              {/* map panel */}
+              {!loaded ? (
+                <div
+                  className="h-[320px] sm:h-[380px] lg:h-[420px] w-full rounded-lg bg-gray-200 dark:bg-gray-700 animate-pulse"
+                  aria-hidden="true"
+                />
+              ) : (
+                user && (
+                  <section id="user-map-container" className="min-w-0">
+                    <h2 className="text-base font-semibold mb-3">
+                      {t("profileMapHeading")}
+                    </h2>
+                    {validQsos?.length > 0 ? (
+                      <div className="flex flex-col gap-3">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <Dropdown
+                            label={
+                              (
+                                _eventToFilter &&
+                                validQsos?.find(
+                                  (e) => e.event._id === _eventToFilter,
+                                )
+                              )?.event?.name || t("profileAllMyQsos")
+                            }
+                            aria-label={t("profileFilterByEvent")}
+                            id="filterByEvent"
+                            className="rounded z-50"
+                            size="sm"
+                            color="light"
+                          >
+                            <Dropdown.Item
+                              onClick={() => setEventToFilter(null)}
+                            >
+                              {t("all")}({validQsos?.length})
+                            </Dropdown.Item>
+                            {mappedEvents?.map((e) => (
+                              <Dropdown.Item
+                                key={e._id}
+                                onClick={() => setEventToFilter(e._id)}
+                              >
+                                {e.name} (
+                                {
+                                  validQsos?.filter(
+                                    (q) => q.event._id === e._id,
+                                  )?.length
+                                }
+                                )
+                              </Dropdown.Item>
+                            ))}
+                          </Dropdown>
+                          <Button
+                            size="sm"
+                            onClick={() => setShowQsosModal(true)}
+                          >
+                            <FaExternalLinkAlt className="inline mr-1" />
+                            <span className="mr-1">{t("viewQSOsOf")}</span>{" "}
+                            <CallsignLoading user={user} />
+                          </Button>
+                        </div>
+                        {qsoLines && qsoLines.length > 0 ? (
+                          <>
+                            <div className="rounded-lg overflow-hidden border border-gray-200 dark:border-gray-700">
+                              <MapContainer
+                                center={[41.895643, 12.4831082]}
+                                zoom={5}
+                                className="!w-full !h-[320px] sm:!h-[380px] lg:!h-[420px]"
+                              >
+                                <MapPrint
+                                  position="topleft"
+                                  sizeModes={["A4Portrait", "A4Landscape"]}
+                                  hideControlContainer={false}
+                                  title="Print"
+                                  exportOnly
+                                  filename={`mappa-${user.callsign.toLowerCase()}`}
+                                />
+
+                                <TileLayer
+                                  url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+                                  referrerPolicy="strict-origin-when-cross-origin"
+                                  attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+                                />
+
+                                {qsoPoints?.map((point) => (
+                                  <StationMapMarker
+                                    key={
+                                      point.callsign +
+                                      point.locator +
+                                      point.lat +
+                                      point.lon
+                                    }
+                                    callsign={point.callsign}
+                                    locator={point.locator}
+                                    lat={point.lat}
+                                    lon={point.lon}
+                                    iconRescaleFactor={0.69}
+                                  />
+                                ))}
+
+                                {qsoLines?.map((line) => (
+                                  <Polyline
+                                    key={line._id}
+                                    positions={[
+                                      [
+                                        line.fromStationLat,
+                                        line.fromStationLon,
+                                      ],
+                                      [line.toStationLat, line.toStationLon],
+                                    ]}
+                                    color="blue"
+                                    weight={2} // make a bit thinner
+                                  />
+                                ))}
+                                <MaidenheadToggle />
+                              </MapContainer>
+                            </div>
+                            <div className="flex items-center gap-2 justify-end">
+                              <span className="text-sm text-gray-500 dark:text-gray-400 mr-1">
+                                {t("share")}
+                              </span>
+                              <FacebookShareButton
+                                url={curUrl}
+                                quote={socialTitle}
+                                hashtag="#vhfesuperiori"
+                              >
+                                <FacebookIcon size={28} round />
+                              </FacebookShareButton>
+                              <TwitterShareButton
+                                url={curUrl}
+                                title={socialTitle}
+                                hashtags={["vhfesuperiori"]}
+                              >
+                                <TwitterIcon size={28} round />
+                              </TwitterShareButton>
+                              <WhatsappShareButton
+                                url={curUrl}
+                                title={socialTitle}
+                              >
+                                <WhatsappIcon size={28} round />
+                              </WhatsappShareButton>
+                              <TelegramShareButton
+                                url={curUrl}
+                                title={socialTitle}
+                              >
+                                <TelegramIcon size={28} round />
+                              </TelegramShareButton>
+                              <EmailShareButton
+                                url={curUrl}
+                                subject={socialTitle}
+                                body={socialBody}
+                              >
+                                <EmailIcon size={28} round />
+                              </EmailShareButton>
+                            </div>
+                          </>
+                        ) : (
+                          <div className="flex h-[320px] sm:h-[380px] lg:h-[420px] flex-col items-center justify-center gap-4 rounded-lg border border-gray-200 dark:border-gray-700 p-4 text-center">
+                            <p>
+                              {t("noQSOsHavingCallsign")} {user?.callsign}
+                              {_eventToFilter && (
+                                <span>
+                                  {" "}
+                                  {t("forEvent")}{" "}
+                                  <strong>
+                                    {
+                                      mappedEvents?.find(
+                                        (e) => e._id === _eventToFilter,
+                                      )?.name
+                                    }
+                                  </strong>
+                                </span>
+                              )}
+                            </p>
+                            <Button onClick={() => setEventToFilter(null)}>
+                              <FaArrowLeft className="inline mr-2 mt-[3px]" />
+                              {t("backToNoFilterMap")}
+                            </Button>
+                          </div>
+                        )}
+                      </div>
+                    ) : (
+                      <div className="flex h-40 lg:h-[420px] items-center justify-center rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 p-4 text-center">
+                        <p className="text-gray-500 dark:text-gray-400">
+                          {t("noQSOsHavingCallsign")} {callsign}
+                        </p>
+                      </div>
+                    )}
+                  </section>
+                )
+              )}
+            </div>
           )}
 
           {loaded ? (
-            <>
-              <section className="pt-8">
-                <h2 className="text-xl md:text-2xl font-bold mb-4">
-                  {t("profilePostsHeading")}
-                </h2>
-                {user?.posts?.length > 0 ? (
-                  <ul className="grid grid-cols-3 gap-0.5 sm:gap-1 md:gap-3 -mx-4 md:mx-0">
-                    {user.posts.map((p) => (
-                      <PostTile key={p._id} post={p} />
-                    ))}
-                  </ul>
-                ) : (
-                  <p className="text-gray-500 dark:text-gray-400">
-                    {t("profileNoPosts")}
-                  </p>
-                )}
-              </section>
-
-              <section className="pt-10">
-                <h2 className="text-xl md:text-2xl font-bold mb-4">
-                  {t("profileMapHeading")}
-                </h2>
-                {!showMap && (
-                  <div className="my-2 flex">
-                    {user ? (
-                      <Button
-                        onClick={() => setIsFakeLoading(true)}
-                        size="lg"
-                        disabled={isFakeLoading}
-                      >
-                        {t("createMap")}
-                        {isFakeLoading && (
-                          <Spinner className="ml-1 dark:text-white dark:fill-white" />
-                        )}
-                      </Button>
-                    ) : (
-                      <Tooltip
-                        content={`${t("noQSOsHavingCallsign")} ${callsign}`}
-                      >
-                        <Button size="lg" disabled>
-                          {t("createMap")}
-                        </Button>
-                      </Tooltip>
-                    )}
-                  </div>
-                )}
-                <ReactPlaceholder
-                  showLoadingAnimation
-                  type="rect"
-                  className="w-full h-96"
-                  rows={10}
-                  ready={!isFakeLoading}
-                />
-                {user && showMap && (
-                  <div id="user-map-container" className="flex flex-col gap-4">
-                    <div className="flex flex-wrap items-end gap-3">
-                      <div>
-                        <Label
-                          htmlFor="filterByEvent"
-                          value={t("profileFilterByEvent")}
-                        />
-                        <Dropdown
-                          label={
-                            (
-                              _eventToFilter &&
-                              validQsos?.find(
-                                (e) => e.event._id === _eventToFilter,
-                              )
-                            )?.event?.name || t("profileAllMyQsos")
-                          }
-                          id="filterByEvent"
-                          className="rounded z-50"
-                          required
-                          color="light"
-                        >
-                          <Dropdown.Item onClick={() => setEventToFilter(null)}>
-                            {t("all")}({validQsos?.length})
-                          </Dropdown.Item>
-                          {mappedEvents?.map((e) => (
-                            <Dropdown.Item
-                              key={e._id}
-                              onClick={() => setEventToFilter(e._id)}
-                            >
-                              {e.name} (
-                              {
-                                validQsos?.filter((q) => q.event._id === e._id)
-                                  ?.length
-                              }
-                              )
-                            </Dropdown.Item>
-                          ))}
-                        </Dropdown>
-                      </div>
-                      <Button onClick={() => setShowQsosModal(true)}>
-                        <FaExternalLinkAlt className="inline mr-1" />
-                        <span className="mr-1">{t("viewQSOsOf")}</span>{" "}
-                        <CallsignLoading user={user} />
-                      </Button>
-                    </div>
-                    {qsoLines && qsoLines.length > 0 ? (
-                      <>
-                        <div className="rounded-lg overflow-hidden border border-gray-200 dark:border-gray-700">
-                          <MapContainer
-                            center={[41.895643, 12.4831082]}
-                            zoom={5}
-                            className="!w-full h-[60vh] min-h-[360px]"
-                          >
-                            <MapPrint
-                              position="topleft"
-                              sizeModes={["A4Portrait", "A4Landscape"]}
-                              hideControlContainer={false}
-                              title="Print"
-                              exportOnly
-                              filename={`mappa-${user.callsign.toLowerCase()}`}
-                            />
-
-                            <TileLayer
-                              url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-                              referrerPolicy="strict-origin-when-cross-origin"
-                              attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-                            />
-
-                            {qsoPoints?.map((point) => (
-                              <StationMapMarker
-                                key={
-                                  point.callsign +
-                                  point.locator +
-                                  point.lat +
-                                  point.lon
-                                }
-                                callsign={point.callsign}
-                                locator={point.locator}
-                                lat={point.lat}
-                                lon={point.lon}
-                                iconRescaleFactor={0.69}
-                              />
-                            ))}
-
-                            {qsoLines?.map((line) => (
-                              <Polyline
-                                key={line._id}
-                                positions={[
-                                  [line.fromStationLat, line.fromStationLon],
-                                  [line.toStationLat, line.toStationLon],
-                                ]}
-                                color="blue"
-                                weight={2} // make a bit thinner
-                              />
-                            ))}
-                            <MaidenheadToggle />
-                          </MapContainer>
-                        </div>
-                        <div className="flex items-center gap-2 justify-center md:justify-end">
-                          <span className="text-sm text-gray-500 dark:text-gray-400 mr-1">
-                            {t("share")}
-                          </span>
-                          <FacebookShareButton
-                            url={curUrl}
-                            quote={socialTitle}
-                            hashtag="#vhfesuperiori"
-                          >
-                            <FacebookIcon size={32} round />
-                          </FacebookShareButton>
-                          <TwitterShareButton
-                            url={curUrl}
-                            title={socialTitle}
-                            hashtags={["vhfesuperiori"]}
-                          >
-                            <TwitterIcon size={32} round />
-                          </TwitterShareButton>
-                          <WhatsappShareButton url={curUrl} title={socialTitle}>
-                            <WhatsappIcon size={32} round />
-                          </WhatsappShareButton>
-                          <TelegramShareButton url={curUrl} title={socialTitle}>
-                            <TelegramIcon size={32} round />
-                          </TelegramShareButton>
-                          <EmailShareButton
-                            url={curUrl}
-                            subject={socialTitle}
-                            body={socialBody}
-                          >
-                            <EmailIcon size={32} round />
-                          </EmailShareButton>
-                        </div>
-                      </>
-                    ) : (
-                      <Card className="mt-4">
-                        <div className="flex flex-col items-center gap-4">
-                          <p>
-                            {t("noQSOsHavingCallsign")} {user?.callsign}
-                            {_eventToFilter && (
-                              <span>
-                                {" "}
-                                {t("forEvent")}{" "}
-                                <strong>
-                                  {
-                                    (mappedEvents && mappedEvents)?.find(
-                                      (e) => e._id === _eventToFilter,
-                                    )?.name
-                                  }
-                                </strong>
-                              </span>
-                            )}
-                          </p>
-                          <Button onClick={() => setEventToFilter(null)}>
-                            <FaArrowLeft className="inline mr-2 mt-[3px]" />
-                            {t("backToNoFilterMap")}
-                          </Button>
-                        </div>
-                      </Card>
-                    )}
-                  </div>
-                )}
-              </section>
-            </>
+            <section className="mt-8">
+              <h2 className="text-xl md:text-2xl font-bold mb-4">
+                {t("profilePostsHeading")}
+              </h2>
+              {user?.posts?.length > 0 ? (
+                <ul className="grid grid-cols-3 gap-0.5 sm:gap-1 md:gap-3 -mx-4 md:mx-0">
+                  {user.posts.map((p) => (
+                    <PostTile key={p._id} post={p} />
+                  ))}
+                </ul>
+              ) : (
+                <p className="text-gray-500 dark:text-gray-400">
+                  {t("profileNoPosts")}
+                </p>
+              )}
+            </section>
           ) : (
-            <ul className="pt-8 grid grid-cols-3 gap-0.5 sm:gap-1 md:gap-3 -mx-4 md:mx-0">
+            <ul className="mt-8 grid grid-cols-3 gap-0.5 sm:gap-1 md:gap-3 -mx-4 md:mx-0">
               {[...Array(9).keys()].map((e) => (
                 <li
                   key={e}

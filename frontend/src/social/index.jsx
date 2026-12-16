@@ -138,6 +138,21 @@ const Social = () => {
 
   const { t } = useTranslation();
 
+  // hide the floating button while the footer is on screen, so it doesn't cover it
+  const [footerVisible, setFooterVisible] = useState(false);
+  useEffect(() => {
+    const footer = document.getElementById("site-footer");
+    if (!footer || !("IntersectionObserver" in window)) return;
+    const observer = new IntersectionObserver(([entry]) =>
+      setFooterVisible(entry.isIntersecting),
+    );
+    observer.observe(footer);
+    return () => observer.disconnect();
+  }, []);
+
+  const listClass =
+    "flex flex-col gap-2 md:gap-6 max-w-xl mx-auto bg-gray-100 dark:bg-gray-900 md:bg-transparent md:dark:bg-transparent py-2 md:py-5";
+
   return (
     <>
       <Helmet>
@@ -192,17 +207,20 @@ const Social = () => {
         </div>
 
         <Button
-          className="flex rounded-full uppercase items-center fixed bottom-8 right-8 z-40"
           as={Link}
           to="/social/new"
+          pill
+          aria-label={t("insertPhotoVideo")}
+          tabIndex={footerVisible ? -1 : undefined}
+          aria-hidden={footerVisible || undefined}
+          className={`fixed bottom-6 right-6 z-40 shadow-lg text-sm font-semibold transition-opacity ${
+            footerVisible ? "opacity-0 pointer-events-none" : "opacity-100"
+          }`}
         >
-          <Link
-            to="/social/new"
-            className="text-xl text-white font-bold flex items-center gap-2"
-          >
+          <span className="flex items-center gap-2">
             <FaPlus />
-            {t("insertPhotoVideo")}
-          </Link>
+            <span className="hidden md:inline">{t("insertPhotoVideo")}</span>
+          </span>
         </Button>
 
         <div className="grid md:gap-8 grid-cols-1 md:grid-cols-3">
@@ -244,7 +262,7 @@ const Social = () => {
                     </p>
                   }
                 >
-                  <div className="p-0 md:p-5 xl:grid xl:grid-cols-2 xl:gap-x-4">
+                  <div className={listClass}>
                     {filteredPosts.map((p) => (
                       <FeedCard
                         id={`post-${p._id}`}
@@ -271,7 +289,7 @@ const Social = () => {
                 </div>
               )
             ) : (
-              <div className="p-5">
+              <div className={listClass}>
                 {[...Array(10).keys()].map((e) => (
                   <FeedCard key={e} />
                 ))}
