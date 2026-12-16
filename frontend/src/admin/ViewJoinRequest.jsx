@@ -1,18 +1,24 @@
 import axios from "axios";
 import { it } from "date-fns/locale";
-import { Badge, Button, Table, Tooltip } from "flowbite-react";
+import { Button } from "flowbite-react";
 import PropTypes from "prop-types";
 import ReactHTMLTableToExcel from "react-html-table-to-excel";
 import {
   FaBan,
   FaDownload,
-  FaExclamation,
+  FaEnvelope,
+  FaPhone,
   FaStamp,
   FaTrash,
 } from "react-icons/fa";
 import { Link } from "react-router";
 import { getErrorStr } from "../shared";
 import { formatInTimeZone } from "../shared/formatInTimeZone";
+
+const formatDate = (date) =>
+  formatInTimeZone(new Date(date), "Europe/Rome", "d MMM yyyy, HH:mm", {
+    locale: it,
+  });
 
 const ViewJoinRequest = ({
   disabled,
@@ -25,9 +31,9 @@ const ViewJoinRequest = ({
   async function approveJoinRequests(j) {
     if (
       !window.confirm(
-        `Vuoi ${
-          j.isApproved ? "ANNULLARE" : "APPROVARE"
-        } la richiesta di partecipazione con ID ${j._id}?`,
+        j.isApproved
+          ? `Annullare l'approvazione di ${j.fromUser.callsign}?`
+          : `Approvare ${j.fromUser.callsign}? Riceverà un'email di conferma.`,
       )
     ) {
       return;
@@ -45,7 +51,7 @@ const ViewJoinRequest = ({
       );
       setJoinRequests(_joinRequests);
     } catch (err) {
-      console.log(err.response.data);
+      console.log(err?.response?.data || err);
       setAlert({
         color: "failure",
         msg: getErrorStr(err?.response?.data?.err),
@@ -58,7 +64,7 @@ const ViewJoinRequest = ({
   async function deleteJoinRequests(j) {
     if (
       !window.confirm(
-        `Vuoi ELIMINARE la richiesta di partecipazione con ID ${j._id}?`,
+        `Eliminare la richiesta di ${j.fromUser.callsign}? Non si può recuperare.`,
       )
     ) {
       return;
@@ -70,7 +76,7 @@ const ViewJoinRequest = ({
       console.log("deleted joinRequest", j);
       setJoinRequests([...joinRequests.filter((_j) => _j._id !== j._id)]);
     } catch (err) {
-      console.log(err.response.data);
+      console.log(err?.response?.data || err);
       setAlert({
         color: "failure",
         msg: getErrorStr(err?.response?.data?.err),
@@ -80,146 +86,152 @@ const ViewJoinRequest = ({
     }
   }
 
-  return (
-    <>
-      <Button className="mx-auto mb-2 flex items-center">
-        <FaDownload className="mr-1" />
-        <ReactHTMLTableToExcel
-          className="download-table-xls-button"
-          table={`join-requests-list-${JSON.stringify(joinRequests?.length)}`}
-          filename={"lista-richieste"}
-          sheet="lista"
-          buttonText="Scarica come Excel"
-        />
-      </Button>
-      <Table
-        id={`join-requests-list-${JSON.stringify(joinRequests?.length)}`}
-        striped
-      >
-        <Table.Head>
-          <Table.HeadCell>Nominativo</Table.HeadCell>
-          <Table.HeadCell>Nome</Table.HeadCell>
-          <Table.HeadCell>Telefono</Table.HeadCell>
-          <Table.HeadCell>Stato richiesta</Table.HeadCell>
-          <Table.HeadCell>Data creazione</Table.HeadCell>
-          <Table.HeadCell>Antenna</Table.HeadCell>
-          {showEvent && <Table.HeadCell>Evento</Table.HeadCell>}
-          <Table.HeadCell>
-            <span className="sr-only">Azioni</span>
-          </Table.HeadCell>
-        </Table.Head>
-        <Table.Body className="divide-y">
-          {joinRequests?.map((j) => (
-            <Table.Row key={j._id}>
-              <Table.Cell className="whitespace-nowrap font-medium">
-                <Link
-                  to={`/u/${j.fromUser.callsign}`}
-                  className="text-red-400 hover:text-black dark:hover:text-red-200 transition-colors"
-                >
-                  {j.fromUser.callsign}
-                </Link>
-              </Table.Cell>
-              <Table.Cell>
-                <Tooltip content={j.fromUser.email}>
-                  <a
-                    href={`mailto:${j.fromUser.email}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-red-400 hover:text-black dark:hover:text-red-200 transition-colors"
-                  >
-                    {j.fromUser.name}
-                  </a>
-                </Tooltip>
-              </Table.Cell>
-              <Table.Cell>
-                <a
-                  href={`tel:${j.fromUser.phoneNumber}`}
-                  className="text-red-400 hover:text-black dark:hover:text-red-200 transition-colors"
-                >
-                  {j.fromUser.phoneNumber}
-                </a>
-              </Table.Cell>
-              <Table.Cell>
-                {j.isApproved ? (
-                  <span className="ml-1 font-semibold dark:text-gray-300">
-                    ✅ Approvata
-                  </span>
-                ) : (
-                  <span className="ml-1 flex items-center gap-1 font-bold dark:text-gray-300">
-                    ⌛ In attesa{" "}
-                    <Badge color="failure">
-                      <FaExclamation />
-                    </Badge>
-                  </span>
-                )}
-              </Table.Cell>
-              <Table.Cell className="dark:text-gray-300">
-                {formatInTimeZone(
-                  new Date(j.createdAt),
-                  "Europe/Rome",
-                  "d MMM yyyy HH:mm",
-                  {
-                    locale: it,
-                  },
-                )}
-              </Table.Cell>
-              <Table.Cell className="max-w-xs dark:text-gray-300">
-                <Tooltip content={j.antenna}>
-                  <p className="whitespace-nowrap overflow-hidden text-ellipsis">
-                    {j.antenna}
-                  </p>
-                </Tooltip>
-              </Table.Cell>
-              {showEvent && (
-                <Table.Cell>
-                  <Link
-                    to={`/event/${j.forEvent._id}`}
-                    className="text-red-400 hover:text-black dark:hover:text-red-200 transition-colors"
-                  >
-                    {j.forEvent.name}
-                  </Link>
-                </Table.Cell>
-              )}
-              <Table.Cell>
-                <Button.Group>
-                  {j.isApproved ? (
-                    <Button
-                      color="warning"
-                      onClick={() => approveJoinRequests(j)}
-                      disabled={disabled}
-                    >
-                      <Tooltip content="Annulla approvazione">
-                        <FaBan />
-                      </Tooltip>
-                    </Button>
-                  ) : (
-                    <Button
-                      color="success"
-                      onClick={() => approveJoinRequests(j)}
-                      disabled={disabled}
-                    >
-                      <Tooltip content="Approva richiesta">
-                        <FaStamp />
-                      </Tooltip>
-                    </Button>
-                  )}
+  const tableId = `join-requests-list-${joinRequests?.length}`;
+  const groups = [
+    {
+      title: "Da approvare",
+      items: joinRequests?.filter((j) => !j.isApproved) || [],
+    },
+    {
+      title: "Approvate",
+      items: joinRequests?.filter((j) => j.isApproved) || [],
+    },
+  ].filter((g) => g.items.length > 0);
 
+  return (
+    <div className="text-gray-700 dark:text-gray-300">
+      {groups.map((group) => (
+        <section key={group.title} className="mb-6">
+          <h5 className="flex items-baseline justify-between border-b-2 border-gray-900 pb-1 text-base font-bold text-gray-900 dark:border-gray-300 dark:text-white">
+            {group.title}
+            <span className="tabular-nums">{group.items.length}</span>
+          </h5>
+          <ul className="divide-y divide-gray-200 dark:divide-gray-600">
+            {group.items.map((j) => (
+              <li
+                key={j._id}
+                className="grid gap-3 py-4 md:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)_auto] md:items-start md:gap-6"
+              >
+                <div className="min-w-0">
+                  <Link
+                    to={`/u/${j.fromUser.callsign}`}
+                    className="text-2xl font-bold tracking-wide text-gray-900 hover:underline dark:text-white"
+                  >
+                    {j.fromUser.callsign}
+                  </Link>
+                  <p>{j.fromUser.name}</p>
+                  <div className="mt-1 flex flex-wrap gap-x-4 text-sm">
+                    {j.fromUser.phoneNumber && (
+                      <a
+                        href={`tel:${j.fromUser.phoneNumber}`}
+                        className="flex items-center gap-1.5 py-1 underline underline-offset-2"
+                      >
+                        <FaPhone aria-hidden />
+                        {j.fromUser.phoneNumber}
+                      </a>
+                    )}
+                    {j.fromUser.email && (
+                      <a
+                        href={`mailto:${j.fromUser.email}`}
+                        className="flex min-w-0 items-center gap-1.5 py-1 underline underline-offset-2"
+                      >
+                        <FaEnvelope aria-hidden className="shrink-0" />
+                        <span className="truncate">{j.fromUser.email}</span>
+                      </a>
+                    )}
+                  </div>
+                </div>
+
+                <div className="min-w-0">
+                  {showEvent && (
+                    <Link
+                      to={`/event/${j.forEvent._id}`}
+                      className="font-semibold text-gray-900 underline underline-offset-2 dark:text-white"
+                    >
+                      {j.forEvent.name}
+                    </Link>
+                  )}
+                  <p className="whitespace-pre-line break-words">{j.antenna}</p>
+                  <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
+                    Richiesta del {formatDate(j.createdAt)}
+                  </p>
+                </div>
+
+                <div className="flex gap-2 md:w-52">
                   <Button
-                    color="failure"
-                    onClick={() => deleteJoinRequests(j)}
+                    className="flex-1"
+                    color={j.isApproved ? "light" : "success"}
+                    onClick={() => approveJoinRequests(j)}
                     disabled={disabled}
                   >
-                    <Tooltip content="Elimina richiesta">
-                      <FaTrash />
-                    </Tooltip>
+                    {j.isApproved ? (
+                      <FaBan aria-hidden className="mr-2" />
+                    ) : (
+                      <FaStamp aria-hidden className="mr-2" />
+                    )}
+                    {j.isApproved ? "Annulla" : "Approva"}
                   </Button>
-                </Button.Group>
-              </Table.Cell>
-            </Table.Row>
+                  <Button
+                    color="light"
+                    onClick={() => deleteJoinRequests(j)}
+                    disabled={disabled}
+                    aria-label={`Elimina la richiesta di ${j.fromUser.callsign}`}
+                    title="Elimina richiesta"
+                  >
+                    <FaTrash aria-hidden className="text-red-600" />
+                  </Button>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+
+      {joinRequests?.length > 0 ? (
+        <div className="flex items-center gap-2 text-sm font-medium">
+          <FaDownload aria-hidden />
+          <ReactHTMLTableToExcel
+            className="download-table-xls-button underline underline-offset-2"
+            table={tableId}
+            filename="lista-richieste"
+            sheet="lista"
+            buttonText="Scarica come Excel"
+          />
+        </div>
+      ) : (
+        <p>Nessuna richiesta</p>
+      )}
+
+      {/* only read by the Excel export */}
+      <table id={tableId} className="hidden">
+        <thead>
+          <tr>
+            <th>Nominativo</th>
+            <th>Nome</th>
+            <th>Telefono</th>
+            <th>Email</th>
+            <th>Stato richiesta</th>
+            <th>Data creazione</th>
+            <th>Antenna</th>
+            {showEvent && <th>Evento</th>}
+          </tr>
+        </thead>
+        <tbody>
+          {joinRequests?.map((j) => (
+            <tr key={j._id}>
+              <td>{j.fromUser.callsign}</td>
+              <td>{j.fromUser.name}</td>
+              <td>{j.fromUser.phoneNumber}</td>
+              <td>{j.fromUser.email}</td>
+              <td>{j.isApproved ? "Approvata" : "In attesa"}</td>
+              <td>{formatDate(j.createdAt)}</td>
+              <td>{j.antenna}</td>
+              {showEvent && <td>{j.forEvent.name}</td>}
+            </tr>
           ))}
-        </Table.Body>
-      </Table>
-    </>
+        </tbody>
+      </table>
+    </div>
   );
 };
 

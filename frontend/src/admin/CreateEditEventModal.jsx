@@ -1044,7 +1044,7 @@ const CreateEditEventModal = ({
             </div>
 
             {eventEditing && (
-              <div className="min-h-[60vh] overflow-auto">
+              <div>
                 <Typography variant="h4" className="pb-2 dark:text-white">
                   Richieste di partecipazione
                 </Typography>
