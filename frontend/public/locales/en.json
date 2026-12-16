@@ -572,5 +572,18 @@
     "linkSite": "Official website",
     "linkFacebook": "Facebook group",
     "thanks": "Thanks to Costantino IC8TEM for the time he puts into these programs and for letting us present them here. If you find them useful, you can buy him a coffee on Ko-fi."
-  }
+  },
+  "back": "Back",
+  "share": "Share",
+  "profilePostsHeading": "Posts",
+  "profileMapHeading": "QSO map",
+  "profileFilterByEvent": "Filter by event",
+  "profileNoPosts": "This user hasn't published any posts yet.",
+  "profileQsos_one": "{{count}} mapped QSO",
+  "profileQsos_other": "{{count}} mapped QSOs",
+  "profileEvents_one": "{{count}} event",
+  "profileEvents_other": "{{count}} events",
+  "profilePosts_one": "{{count}} post",
+  "profilePosts_other": "{{count}} posts",
+  "profileAllMyQsos": "All my QSOs"
 }

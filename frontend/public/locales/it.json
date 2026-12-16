@@ -572,5 +572,18 @@
     "linkSite": "Sito ufficiale",
     "linkFacebook": "Gruppo Facebook",
     "thanks": "Grazie a Costantino IC8TEM per il tempo che dedica a questi programmi e per averci permesso di presentarli qui. Se ti sono utili, puoi offrirgli un caffè su Ko-fi."
-  }
+  },
+  "back": "Indietro",
+  "share": "Condividi",
+  "profilePostsHeading": "Post",
+  "profileMapHeading": "Mappa dei QSO",
+  "profileFilterByEvent": "Filtra per evento",
+  "profileNoPosts": "Questo utente non ha ancora pubblicato nessun post.",
+  "profileQsos_one": "{{count}} QSO mappato",
+  "profileQsos_other": "{{count}} QSO mappati",
+  "profileEvents_one": "{{count}} evento",
+  "profileEvents_other": "{{count}} eventi",
+  "profilePosts_one": "{{count}} post",
+  "profilePosts_other": "{{count}} post",
+  "profileAllMyQsos": "Tutti i miei QSO"
 }

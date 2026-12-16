@@ -568,5 +568,18 @@
     "linkSite": "Is-sit uffiċjali",
     "linkFacebook": "Grupp Facebook",
     "thanks": "Grazzi lil Costantino IC8TEM taż-żmien li jaħli fuq dawn il-programmi u talli ħallielna nippreżentawhom hawn. Jekk jgħinuk, tista' tixtrilu kafè fuq Ko-fi."
-  }
+  },
+  "back": "Lura",
+  "share": "Aqsam",
+  "profilePostsHeading": "Posts",
+  "profileMapHeading": "Mappa tal-QSO",
+  "profileFilterByEvent": "Iffiltra skont l-avveniment",
+  "profileNoPosts": "Dan l-utent għadu ma ppubblika l-ebda post.",
+  "profileQsos_one": "{{count}} QSO fuq il-mappa",
+  "profileQsos_other": "{{count}} QSO fuq il-mappa",
+  "profileEvents_one": "{{count}} avveniment",
+  "profileEvents_other": "{{count}} avvenimenti",
+  "profilePosts_one": "{{count}} post",
+  "profilePosts_other": "{{count}} posts",
+  "profileAllMyQsos": "Il-QSOs kollha tiegħi"
 }
