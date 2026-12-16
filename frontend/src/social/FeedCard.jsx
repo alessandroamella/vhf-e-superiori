@@ -33,7 +33,15 @@ import TimeAgo from "./TimeAgo";
  *
  * @param {Props} props
  */
-const FeedCard = ({ posts, setPosts, post, pp, setAlert, id }) => {
+const FeedCard = ({
+  posts,
+  setPosts,
+  post,
+  pp,
+  setAlert,
+  id,
+  fullWidth = false,
+}) => {
   const { user, setUser } = useUserStore(
     useShallow((store) => ({
       user: store.user,
@@ -94,7 +102,11 @@ const FeedCard = ({ posts, setPosts, post, pp, setAlert, id }) => {
   return (
     <div
       id={id}
-      className="w-full transition-transform hover:scale-105 cursor-pointer relative max-w-md mx-auto bg-white dark:bg-gray-800 md:rounded-xl shadow-md overflow-hidden mb-8"
+      className={`w-full cursor-pointer relative bg-white dark:bg-gray-800 md:rounded-xl shadow-md overflow-hidden ${
+        fullWidth
+          ? "h-full transition-shadow hover:shadow-lg"
+          : "transition-transform hover:scale-105 max-w-md mx-auto mb-8"
+      }`}
     >
       <Link to={`/social/${post?._id}`}>
         {/* Header */}

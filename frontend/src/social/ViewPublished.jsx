@@ -62,6 +62,18 @@ const ViewPublished = () => {
   const { callsign } = useParams();
 
   const [showMap, setShowMap] = useState(false);
+
+  // hide the floating button while the footer is on screen, so it doesn't cover it
+  const [footerVisible, setFooterVisible] = useState(false);
+  useEffect(() => {
+    const footer = document.getElementById("site-footer");
+    if (!footer || !("IntersectionObserver" in window)) return;
+    const observer = new IntersectionObserver(([entry]) =>
+      setFooterVisible(entry.isIntersecting),
+    );
+    observer.observe(footer);
+    return () => observer.disconnect();
+  }, []);
   const [isFakeLoading, setIsFakeLoading] = useState(false);
 
   useEffect(() => {
@@ -402,7 +414,11 @@ const ViewPublished = () => {
             to="/social/new"
             pill
             aria-label={t("insertPhotoVideo")}
-            className="fixed bottom-6 right-6 z-40 shadow-lg text-sm font-semibold focus-visible:ring-4"
+            className={`fixed bottom-6 right-6 z-40 shadow-lg text-sm font-semibold focus-visible:ring-4 transition-opacity motion-reduce:transition-none ${
+              footerVisible ? "opacity-0 pointer-events-none" : ""
+            }`}
+            tabIndex={footerVisible ? -1 : undefined}
+            aria-hidden={footerVisible || undefined}
           >
             <FaPlus className="h-4 w-4 md:mr-2" aria-hidden="true" />
             <span className="hidden md:inline">{t("insertPhotoVideo")}</span>
@@ -498,6 +514,7 @@ const ViewPublished = () => {
                         pp={user.pp}
                         posts={user.posts}
                         setPosts={user.setPosts}
+                        fullWidth
                       />
                     ))}
                   </div>
@@ -708,7 +725,7 @@ const ViewPublished = () => {
           ) : (
             <div className="pt-8 grid grid-cols-1 md:grid-cols-2 gap-4">
               {[...Array(10).keys()].map((e) => (
-                <FeedCard key={e} />
+                <FeedCard key={e} fullWidth />
               ))}
             </div>
           )}

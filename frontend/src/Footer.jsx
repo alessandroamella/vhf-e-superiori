@@ -14,7 +14,10 @@ const Footer = () => {
   );
 
   return (
-    <div className="bg-lightGray-normal dark:bg-gray-700 dark:text-white p-4 flex items-center flex-col md:flex-row justify-center">
+    <footer
+      id="site-footer"
+      className="bg-lightGray-normal dark:bg-gray-700 dark:text-white p-4 flex items-center flex-col md:flex-row justify-center"
+    >
       <span className="text-center">
         {t("websiteBy")}{" "}
         <a
@@ -94,7 +97,7 @@ const Footer = () => {
             info@bitrey.it
           </a>
         </span> */}
-    </div>
+    </footer>
   );
 };
 
