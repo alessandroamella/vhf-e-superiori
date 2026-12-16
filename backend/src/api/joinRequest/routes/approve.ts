@@ -51,7 +51,7 @@ router.post(
       const j = await JoinRequest.findOneAndUpdate(
         { _id: req.params._id },
         [{ $set: { isApproved: { $not: "$isApproved" } } }],
-        { new: true },
+        { new: true, updatePipeline: true },
       ).populate("forEvent");
 
       if (!isDocument(j)) {
