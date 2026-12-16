@@ -16,7 +16,13 @@ import {
 import { useEffect, useMemo, useState } from "react";
 import { Helmet } from "react-helmet";
 import { useTranslation } from "react-i18next";
-import { FaArrowLeft, FaExternalLinkAlt, FaPlus } from "react-icons/fa";
+import {
+  FaArrowLeft,
+  FaClone,
+  FaExternalLinkAlt,
+  FaPlay,
+  FaPlus,
+} from "react-icons/fa";
 import { MapContainer, Polyline, TileLayer } from "react-leaflet";
 import ReactPlaceholder from "react-placeholder";
 import {
@@ -44,9 +50,62 @@ import { formatInTimeZone } from "../shared/formatInTimeZone";
 import MaidenheadToggle from "../shared/MaidenheadToggle";
 import MapPrint from "../shared/MapPrint";
 import StationMapMarker from "../shared/StationMapMarker";
-import FeedCard from "./FeedCard";
 
 const dateLocales = { it, en: enGB, de, es, fr, mt };
+
+const PostTile = ({ post }) => {
+  const { t } = useTranslation();
+  const pictures = post.pictures || [];
+  const videos = post.videos || [];
+  const firstIsVideo = !pictures[0] && !!videos[0];
+  const badgeClass = "h-4 w-4 text-white drop-shadow-md";
+
+  return (
+    <li>
+      <Link
+        to={`/social/${post._id}`}
+        aria-label={post.description || t("post")}
+        className="block relative aspect-square overflow-hidden bg-gray-200 dark:bg-gray-700 md:rounded-lg group focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-600 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-gray-900"
+      >
+        {pictures[0] ? (
+          <img
+            src={pictures[0]}
+            loading="lazy"
+            alt=""
+            className="h-full w-full object-cover"
+          />
+        ) : (
+          videos[0] && (
+            <video
+              src={`${videos[0]}#t=0.5`}
+              preload="metadata"
+              muted
+              playsInline
+              className="h-full w-full object-cover pointer-events-none"
+              aria-hidden
+            />
+          )
+        )}
+        {(firstIsVideo || pictures.length + videos.length > 1) && (
+          <div className="absolute top-2 right-2">
+            {firstIsVideo ? (
+              <FaPlay className={badgeClass} aria-hidden />
+            ) : (
+              <FaClone className={badgeClass} aria-hidden />
+            )}
+          </div>
+        )}
+        {post.description && (
+          <div className="hidden md:block absolute inset-x-0 bottom-0 p-3 pt-8 bg-gradient-to-t from-black/70 to-transparent opacity-0 md:group-hover:opacity-100 md:group-focus-visible:opacity-100 transition-opacity motion-reduce:transition-none">
+            <p className="text-sm text-white line-clamp-2">
+              {post.description}
+            </p>
+          </div>
+        )}
+      </Link>
+    </li>
+  );
+};
 
 const ViewPublished = () => {
   const { t, i18n } = useTranslation();
@@ -505,19 +564,11 @@ const ViewPublished = () => {
                   {t("profilePostsHeading")}
                 </h2>
                 {user?.posts?.length > 0 ? (
-                  <div className="gap-4 grid grid-cols-1 md:grid-cols-2">
+                  <ul className="grid grid-cols-3 gap-0.5 sm:gap-1 md:gap-3 -mx-4 md:mx-0">
                     {user.posts.map((p) => (
-                      <FeedCard
-                        setAlert={setAlert}
-                        key={p._id}
-                        post={p}
-                        pp={user.pp}
-                        posts={user.posts}
-                        setPosts={user.setPosts}
-                        fullWidth
-                      />
+                      <PostTile key={p._id} post={p} />
                     ))}
-                  </div>
+                  </ul>
                 ) : (
                   <p className="text-gray-500 dark:text-gray-400">
                     {t("profileNoPosts")}
@@ -723,11 +774,14 @@ const ViewPublished = () => {
               </section>
             </>
           ) : (
-            <div className="pt-8 grid grid-cols-1 md:grid-cols-2 gap-4">
-              {[...Array(10).keys()].map((e) => (
-                <FeedCard key={e} fullWidth />
+            <ul className="pt-8 grid grid-cols-3 gap-0.5 sm:gap-1 md:gap-3 -mx-4 md:mx-0">
+              {[...Array(9).keys()].map((e) => (
+                <li
+                  key={e}
+                  className="aspect-square animate-pulse bg-gray-200 dark:bg-gray-700 md:rounded-lg"
+                />
               ))}
-            </div>
+            </ul>
           )}
         </div>
       </div>
